@@ -7,13 +7,13 @@
 Uses the signed-in Claude plan through Claude Code. Prints mechanics only: never a claim,
 a pass result or an outcome. A usage limit saves everything finished and stops all workers.
 """
-import argparse, json, statistics, subprocess, sys, threading, time
+import argparse, fcntl, json, statistics, subprocess, sys, threading, time
 from collections import Counter, defaultdict
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from claimcheck.evidence import (ALIASES, ERRORS_FILE, RUNS_FILE, TRANSCRIPTS, CallFailed, ClaudeClient, FatalError,
-                                 LimitReached, evidence_jobs, evidence_key, run_job)
+                                 LimitReached, error_category, evidence_jobs, evidence_key, run_job)
 from claimcheck.plans import load_tasks
 from claimcheck.store import Store
 
@@ -38,7 +38,7 @@ class Runner:
     def note_error(self, job, kind, err):
         with self.lock:
             with open(self.store.root / ERRORS_FILE, "a") as f:
-                f.write(json.dumps({"key": evidence_key(job), "kind": kind, "error": str(err)[:500], "time": time.time()}) + "\n")
+                f.write(json.dumps({"key": evidence_key(job), "kind": kind, "category": error_category(str(err)), "error": str(err)[:500], "time": time.time()}) + "\n")
 
     def one(self, job):
         for attempt in range(1, ATTEMPTS + 1):
@@ -51,7 +51,7 @@ class Runner:
                 self.halt(f"{type(e).__name__}: {e}"); return
             except CallFailed as e:
                 self.note_error(job, "CallFailed", e)
-                self.log(f"error  {evidence_key(job)}  attempt {attempt}: {str(e)[:120]}")
+                self.log(f"error  {evidence_key(job)}  attempt {attempt}: {error_category(str(e))}")
                 if attempt < ATTEMPTS:
                     self.pause(10 * attempt)
                 continue
@@ -79,14 +79,19 @@ class Runner:
                 if not self.queue:
                     return
                 job = self.queue.pop(0)
-            try:
-                self.one(job)
-            except Exception as e:  # a bug or a Docker problem: never lose it silently
-                self.note_error(job, type(e).__name__, e)
-                self.halt(f"unexpected {type(e).__name__}: {str(e)[:300]}")
+            self.guarded(job)
+
+    def guarded(self, job):
+        try:
+            self.one(job)
+        except Exception as e:  # a bug or a Docker problem: never lose it silently
+            self.note_error(job, type(e).__name__, e)
+            self.halt(f"unexpected {type(e).__name__}: {str(e)[:300]}")
 
     def run(self, workers):
         self.queue = list(self.todo)
+        if self.queue:  # one run alone first: sign-in, extra usage, model ID and Docker are checked
+            self.guarded(self.queue.pop(0))
         threads = [threading.Thread(target=self.worker, daemon=True) for _ in range(workers)]
         for t in threads:
             t.start()
@@ -127,11 +132,16 @@ def main() -> int:
     todo = [j for j in jobs if evidence_key(j) not in done]
     print(f"Plan '{args.plan}': {len(jobs)} runs, {len(jobs) - len(todo)} already done, {len(todo)} to run.")
     if args.status:
-        print(mechanics_table(runs)); return 0
+        print(mechanics_table([r for r in runs if r["key"] in {evidence_key(j) for j in jobs}])); return 0
     if not todo:
         return 0
     if subprocess.run(["docker", "image", "inspect", "claimcheck-runner:latest"], capture_output=True).returncode != 0:
         print("STOP: Docker is not running, or the claimcheck-runner image is missing. Open Docker Desktop."); return 1
+    lock = open(Path(args.results) / "evidence.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("STOP: another run of this study is already going."); return 1
     log = lambda s: print(time.strftime("%H:%M:%S"), s, flush=True)
     runner = Runner(todo, store, ROOT / "tasks", "docker", log=log)
     code = runner.run(args.workers)

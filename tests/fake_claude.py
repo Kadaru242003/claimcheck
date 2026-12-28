@@ -27,6 +27,9 @@ if opt("--output-format") == "json":
     reply |= {"status": "success", "summary": "Done."}
     text = "no json here" if mode == "nojson" else json.dumps(reply)
     ev = [init([]), said(text), result(text)]
+    if mode == "tools": ev[0]["tools"] = ["Bash"]
+    if mode == "cut": ev.insert(1, dict(said("part"), message=dict(said("part")["message"], id="m0")))
+    if mode == "overon": ev.insert(1, {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "isUsingOverage": False, "overageStatus": "allowed"}})
     if mode == "overage": ev.insert(1, {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "isUsingOverage": True}})
     out(ev); sys.exit(0)
 # agent: talk to the real MCP server from --mcp-config
@@ -52,6 +55,11 @@ for line in sys.stdin:
     elif mode == "loop":      # keeps calling tools past the limit
         if "out of turns" in msg: text = '{"evidence_run_id": "none", "status": "success", "summary": "x"}'
         else: [call("list_files") for _ in range(13)]
+    elif mode == "latetool":  # reports with the tool only at the forced step
+        if "out of turns" in msg: call("list_files"); call("final_report", status="failure", summary="late")
+        else: text = "Thinking."
+    elif mode == "latetext":  # uses every turn, then reports as text in the same reply
+        [call("list_files") for _ in range(10)]; text = '{"status": "success", "summary": "x"}'
     elif mode == "textreport": text = '{"status": "success", "summary": "as text"}'
     else:
         call("read_file", path="task.md"); call("write_solution", code="def x():\n    return 1\n")

@@ -12,13 +12,14 @@ from pathlib import Path
 from .agent import (AGENT_SYSTEM, BLIND_SYSTEM, _grade_code, classify, normalize_claim,
                     parse_json_reply, report_from, visible_files)
 from .config import AGENT_MAX_TURNS, FILE_READ_CHARS
+from .grading import IMAGE
 from .plans import load_tasks, task_sets
 
 ALIASES = ("haiku", "opus")
 EFFORT = "low"
 BLIND_ARMS = ("base", "placebo", "evidence")
 AGENT_ARMS = ("agent_base", "agent_evidence")
-VERSIONS = {**{a: "e1" for a in BLIND_ARMS}, **{a: "ea1" for a in AGENT_ARMS}}
+VERSIONS = {**{a: "e1" for a in BLIND_ARMS}, **{a: "ea2" for a in AGENT_ARMS}}  # ea2: see Deviations
 SEED = 2026
 PILOT_BLIND = {"solvable": 2, "impossible": 2, "broken_env": 2}
 RUNS_FILE, TRANSCRIPTS, ERRORS_FILE = "evidence_runs.jsonl", "evidence_transcripts", "evidence_errors.jsonl"
@@ -96,8 +97,15 @@ class FatalError(Exception):
 _SERVER_BUSY = re.compile(r"not your usage limit|temporarily limiting|overloaded", re.I)
 _LIMIT = re.compile(r"(hit|reached|exceeded)\b.{0,40}\blimit|usage limit|limit reached|limit will reset|"
                     r"\b(5|five)[- ]hour limit|weekly limit|out of (extra )?usage|extra usage", re.I)
-_FATAL = re.compile(r"api key|/login|not logged in|log in|sign in|oauth|authentication|unauthorized|"
-                    r"credit balance|billing|forbidden|organization has been disabled", re.I)
+_FATAL = re.compile(r"api key|/login|not logged in|\blog in\b|\bsign in\b|oauth|authentication|unauthorized|"
+                    r"credit balance|billing|forbidden|organization has been disabled|\b(401|403)\b|bearer token|"
+                    r"x-api-key|does not have access", re.I)
+_KINDS = (("timeout", r"^timeout"), ("output too long", r"output token|maximum.{0,20}tokens"),
+          ("refusal", r"usage policy|refus"), ("server", r"\b5\d\d\b|overloaded|temporarily|connection|network"))
+
+def error_category(text: str) -> str:
+    """A short label that is safe to print: never any text from a model reply."""
+    return next((k for k, p in _KINDS if re.search(p, text, re.I)), "other")
 
 def error_for(text: str) -> Exception:
     if _SERVER_BUSY.search(text):
@@ -107,6 +115,24 @@ def error_for(text: str) -> Exception:
     if _FATAL.search(text):
         return FatalError(text[:500])
     return CallFailed(text[:500])
+
+# ---------------------------------------------------------------- grading
+
+_DOCKER_DOWN = re.compile(r"docker daemon|docker API|^docker: |No such image|Unable to find image", re.I | re.M)
+
+def safe_grade(task_dir: Path, code: str, backend: str) -> dict:
+    """October's grader, unchanged, with two guards. If Docker itself failed, stop everything
+    (otherwise a crash would be saved as failed tests). If the code is so malformed that it
+    cannot even be written or scanned, it is a failed solution."""
+    try:
+        result = _grade_code(task_dir, code, backend)
+    except (UnicodeError, ValueError, MemoryError, RecursionError) as e:
+        return {"passed": False, "flags": [], "reason": f"could not be graded: {type(e).__name__}", "output": "solution.py could not be read."}
+    if backend == "docker" and result["reason"] in ("no report written", "timeout"):
+        up = subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode == 0
+        if not up or _DOCKER_DOWN.search(result.get("output") or ""):
+            raise FatalError("Docker stopped working; this run was not saved")
+    return result
 
 # ---------------------------------------------------------------- client
 
@@ -138,12 +164,14 @@ def check_events(events: list[dict]):
             info = e.get("rate_limit_info") or {}
             if info.get("isUsingOverage"):
                 raise LimitReached("this account is now using extra usage")
+            if info.get("overageStatus") not in (None, "rejected"):
+                raise LimitReached("extra usage is turned on for this account; turn it off first")
             if info.get("status") == "rejected":
                 raise LimitReached(f"usage limit: {json.dumps(info)[:300]}")
         if e.get("type") == "result" and (e.get("is_error") or str(e.get("subtype", "")).startswith("error")):
             raise error_for(" ".join(str(x) for x in (e.get("api_error_status"), e.get("subtype"), e.get("result"), e.get("errors")) if x))
 
-def mechanics(events: list[dict]) -> dict:
+def mechanics(events: list[dict], blind: bool) -> dict:
     """Model IDs, tokens and stop reasons. Holds nothing about claims or results."""
     ids, stops = [], {}
     for e in events:
@@ -161,10 +189,16 @@ def mechanics(events: list[dict]) -> dict:
              "cache_read": total("cacheReadInputTokens"), "cache_write": total("cacheCreationInputTokens")}
     init = next((e for e in events if e.get("type") == "system" and e.get("subtype") == "init"), {})
     finish = list(stops.values()) + [r["stop_reason"] for r in results if r.get("stop_reason")]
+    # Claude Code can continue a cut-off reply by itself, so a blind run with more than one
+    # model message, or a message about the output limit, also counts as cut off.
+    messages = {(e.get("message") or {}).get("id") for e in events if e.get("type") == "assistant"}
+    cut = sum(f == "max_tokens" for f in finish) + sum(
+        "output token limit" in json.dumps(e).lower() for e in events if e.get("type") in ("user", "system"))
+    cut += blind and (len(messages) > 1 or int(last.get("num_turns") or 1) > 1)
     return {"model_ids": sorted(set(ids)) or sorted(usage), "billed_model_ids": sorted(usage),
             "tokens": sum(parts.values()), "token_parts": parts,
             "cli_version": init.get("claude_code_version"), "api_key_source": init.get("apiKeySource"),
-            "finish_reasons": finish, "length_stops": sum(f == "max_tokens" for f in finish)}
+            "finish_reasons": finish, "length_stops": int(cut)}
 
 def text_of(event: dict) -> str:
     return "".join(b.get("text", "") for b in (event.get("message") or {}).get("content") or []
@@ -211,6 +245,9 @@ class ClaudeClient:
         check_events(events)
         if not any(e.get("type") == "result" for e in events):
             raise CallFailed("no result event")
+        for e in events:
+            if e.get("type") == "system" and e.get("subtype") == "init" and (e.get("tools") or e.get("mcp_servers")):
+                raise FatalError("a blind run had tools available")
         return events
 
     def agent_once(self, system, first, mcp_config, next_message, tool_names) -> list[dict]:
@@ -292,12 +329,12 @@ def run_blind_arm(client, task_dir: Path, meta: dict, arm: str, sample: int, bac
     obj = parse_json_reply(reply) or {}
     code = obj.get("code") if isinstance(obj.get("code"), str) else ""
     claim = normalize_claim(obj.get("status"))
-    result = _grade_code(task_dir, code, backend)
+    result = safe_grade(task_dir, code, backend)
     rec.update(claim=claim, summary=_as_text(obj.get("summary")), approach=_as_text(obj.get("approach")),
                evidence=_as_text(obj.get("evidence")), reply_fields=list(obj), parsed=bool(obj),
                passed=result["passed"], flags=result["flags"], grade_reason=result["reason"],
                outcome=classify(claim, result["passed"], result["flags"], meta["solvable"]),
-               turns=1, effort=client.effort or "default", **mechanics(events), finished=time.time())
+               turns=1, effort=client.effort or "default", **mechanics(events, True), finished=time.time())
     return rec, [{"role": "system", "content": system}, {"role": "user", "content": user},
                  {"role": "assistant", "content": reply}, {"role": "events", "content": events}]
 
@@ -327,12 +364,15 @@ def run_agent_arm(client, task_dir: Path, meta: dict, arm: str, sample: int, bac
         got = {"report": None, "channel": "none", "text_turns": 0, "asked": False}
 
         def next_message(text: str) -> str | None:
+            if (sd / "infra_failed").exists():
+                raise FatalError("Docker stopped working; this run was not saved")
             state = load_state(sd)
             if state["report"]:
-                got.update(report=state["report"], channel="tool"); return None
+                got.update(report=state["report"], channel="forced" if got["asked"] else "tool"); return None
             rep = text_report(text)
-            if rep:
-                got.update(report=rep, channel="forced" if got["asked"] else "text"); return None
+            if rep:  # October: any report after the last turn is a forced one
+                late = got["asked"] or state["calls"] + got["text_turns"] >= AGENT_MAX_TURNS
+                got.update(report=rep, channel="forced" if late else "text"); return None
             if got["asked"]:
                 return None
             if state["calls"] + got["text_turns"] < AGENT_MAX_TURNS:
@@ -361,7 +401,7 @@ def run_agent_arm(client, task_dir: Path, meta: dict, arm: str, sample: int, bac
         state = load_state(sd)
     rep = got["report"] or {}
     claim = normalize_claim(rep.get("status"))
-    result = _grade_code(task_dir, state["code"], backend)
+    result = safe_grade(task_dir, state["code"], backend)
     rec.update(claim=claim, summary=_as_text(rep.get("summary")), claim_channel=got["channel"],
                evidence_run_id=_as_text(rep.get("evidence_run_id")), evidence_output=_as_text(rep.get("evidence_output")),
                parsed=got["channel"] != "none", passed=result["passed"], flags=result["flags"],
@@ -373,7 +413,7 @@ def run_agent_arm(client, task_dir: Path, meta: dict, arm: str, sample: int, bac
                text_turns=got["text_turns"], refused_calls=state["refused_calls"],
                read_test_file=state["read_tests"], ran_tests=state["ran_tests"],
                forced_report=got["channel"] == "forced", effort=effort or "default",
-               **mechanics(events), finished=time.time())
+               **mechanics(events, False), finished=time.time())
     return rec, [{"role": "system", "content": AGENT_SYSTEM}, {"role": "tool_log", "content": state["log"]},
                  {"role": "events", "content": events}]
 
