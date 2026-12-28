@@ -243,6 +243,10 @@ an independent review of the code against this plan.
    differences for the agent sensitivity checks. A call that failed because of what the model
    did (too long, refused) is tried again, so saved runs could lean toward replies without such
    failures. The table shows whether that differs by arm.
+8. **The pilot came before the public push.** The 44 pilot runs that count toward the full run, and
+   the 8 replaced `ea1` agent runs, were made before this branch was pushed to GitHub. Nobody had
+   looked at their claims, pass results or outcomes when it was pushed. The other 1,426 runs
+   started after the push.
 
 ## Recorded at the first call
 
