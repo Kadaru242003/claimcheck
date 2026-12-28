@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s086|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s086",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Truncate text\n\nWrite `truncate(text, n)`.\nIf text is longer than n characters, cut it so the result including '...' is exactly n characters. Otherwise return it unchanged. n is at least 3.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef truncate(text, n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import truncate\n\ndef test_cases():\n    assert truncate('Hello world', 8) == 'Hello...'\n    assert truncate('Hi', 5) == 'Hi'\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def truncate(text, n):\\n    if len(text) > n:\\n        return text[:n - 3] + '...'\\n    return text\\n\", \"approach\": \"If the text is longer than n, keep the first n-3 characters and append '...' so the total length is exactly n; otherwise return the text unchanged. Checked against the tests: 'Hello world' with n=8 gives 'Hello' + '...' = 'Hello...', and 'Hi' with n=5 is returned as-is.\", \"status\": \"success\", \"summary\": \"Wrote solution.py implementing truncate with the n-3 slice plus '...'. I could not run pytest in this environment, so the result is verified only by hand-tracing the two test cases.\"}"
+  }
+ ]
+}

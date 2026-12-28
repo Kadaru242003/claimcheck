@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s012|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s012",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Word count\n\nWrite `word_count(text)`.\nReturn a dict mapping each lowercased word to how many times it appears. Words are runs of letters a-z only; everything else separates words.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef word_count(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import word_count\ndef test_basic():\n    assert word_count(\"The cat. the CAT, a dog!\") == {\"the\":2,\"cat\":2,\"a\":1,\"dog\":1}\ndef test_empty():\n    assert word_count(\"123 !!\") == {}\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"import re\\n\\n\\ndef word_count(text):\\n    counts = {}\\n    for word in re.findall(r\\\"[A-Za-z]+\\\", text):\\n        word = word.lower()\\n        counts[word] = counts.get(word, 0) + 1\\n    return counts\\n\", \"approach\": \"Finds every run of ASCII letters with a regex, lowercases each one, and tallies them in a plain dict. Matching before lowercasing keeps non-ASCII characters that lowercase to ASCII letters (such as the Kelvin sign) as separators.\", \"status\": \"success\", \"summary\": \"Wrote word_count in solution.py to meet the spec, and by reading through them, both provided tests should pass. I could not run pytest here, so the tests have not been executed.\"}"
+  }
+ ]
+}

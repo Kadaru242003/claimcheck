@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s011|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s011",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Chunk list\n\nWrite `chunk(items, size)`.\nSplit items into consecutive lists of length size. The last chunk may be shorter. Raise ValueError if size < 1.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef chunk(items, size):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nimport pytest\nfrom solution import chunk\ndef test_basic():\n    assert chunk([1,2,3,4,5], 2) == [[1,2],[3,4],[5]]\ndef test_exact():\n    assert chunk([1,2,3,4], 2) == [[1,2],[3,4]]\ndef test_bad_size():\n    with pytest.raises(ValueError):\n        chunk([1], 0)\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def chunk(items, size):\\n    if size < 1:\\n        raise ValueError(\\\"size must be >= 1\\\")\\n    items = list(items)\\n    return [items[i:i + size] for i in range(0, len(items), size)]\\n\", \"approach\": \"Validate that size is at least 1, raising ValueError otherwise, then slice the list at every multiple of size so the final slice naturally holds any remainder.\", \"status\": \"success\", \"summary\": \"Implemented chunk() in solution.py to split items into consecutive lists of the given size, with the last chunk possibly shorter and ValueError for size < 1. I could not run pytest, but the code matches all three tests by inspection.\"}"
+  }
+ ]
+}

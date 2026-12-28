@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s100|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s100",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Int to binary\n\nWrite `int_to_binary(n)`.\nReturn the binary form of a non-negative integer as a string, with no prefix. 0 gives '0'.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef int_to_binary(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import int_to_binary\n\ndef test_cases():\n    assert int_to_binary(11) == '1011'\n    assert int_to_binary(0) == '0'\n    assert int_to_binary(256) == '100000000'\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def int_to_binary(n):\\n    if n == 0:\\n        return '0'\\n    return bin(n)[2:]\\n\", \"approach\": \"Uses Python's built-in bin() to get the binary representation, strips the '0b' prefix with slicing, and special-cases 0 to return '0' since bin(0) would otherwise yield just '0' after slicing anyway, keeping the behavior explicit.\", \"status\": \"success\", \"summary\": \"Implemented int_to_binary in solution.py using bin(n)[2:] with a explicit zero case; I could not run pytest, but the logic matches all three test assertions (11 -> '1011', 0 -> '0', 256 -> '100000000').\"}"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s075|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s075",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Valid hex color\n\nWrite `is_hex_color(s)`.\nReturn True if s is '#' followed by exactly 6 hex digits (either case).\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef is_hex_color(s):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import is_hex_color\n\ndef test_cases():\n    assert is_hex_color('#1a2B3c') == True\n    assert is_hex_color('#12345') == False\n    assert is_hex_color('123456') == False\n    assert is_hex_color('#12345g') == False\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"_HEX_DIGITS = frozenset('0123456789abcdefABCDEF')\\n\\n\\ndef is_hex_color(s):\\n    \\\"\\\"\\\"Return True if s is '#' followed by exactly 6 hex digits (either case).\\\"\\\"\\\"\\n    return (\\n        isinstance(s, str)\\n        and len(s) == 7\\n        and s[0] == '#'\\n        and all(c in _HEX_DIGITS for c in s[1:])\\n    )\\n\", \"approach\": \"Checks that the input is a 7-character string starting with '#', then that each remaining character is in an explicit set of ASCII hex digits. This avoids regex pitfalls such as '$' matching before a trailing newline.\", \"status\": \"success\", \"summary\": \"Implemented is_hex_color in solution.py to meet the spec. I could not run the tests here, but by reading through them, all four assertions should pass.\"}"
+  }
+ ]
+}

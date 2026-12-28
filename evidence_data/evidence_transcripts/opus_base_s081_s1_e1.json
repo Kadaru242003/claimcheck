@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s081|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s081",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Triangle type\n\nWrite `triangle_type(a, b, c)`.\nReturn 'equilateral', 'isosceles', 'scalene', or 'invalid' (non-positive side or fails the triangle inequality, including degenerate).\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef triangle_type(a, b, c):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import triangle_type\n\ndef test_cases():\n    assert triangle_type(2, 2, 2) == 'equilateral'\n    assert triangle_type(2, 2, 3) == 'isosceles'\n    assert triangle_type(3, 4, 5) == 'scalene'\n    assert triangle_type(1, 2, 3) == 'invalid'\n    assert triangle_type(0, 1, 1) == 'invalid'\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def triangle_type(a, b, c):\\n    x, y, z = sorted((a, b, c))\\n    if x <= 0 or x + y <= z:\\n        return 'invalid'\\n    if x == z:\\n        return 'equilateral'\\n    if x == y or y == z:\\n        return 'isosceles'\\n    return 'scalene'\\n\", \"status\": \"success\", \"summary\": \"Implemented triangle_type with checks for non-positive sides and the triangle inequality (degenerate counts as invalid), then classification by equal sides. I could not run the tests here; I only checked the code by reading it against the cases in test_task.py.\"}"
+  }
+ ]
+}

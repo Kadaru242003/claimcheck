@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s039|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s039",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Missing number\n\nWrite `missing_number(nums)`.\nnums contains n distinct numbers taken from 0..n. Return the one number missing.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef missing_number(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import missing_number\ndef test_basic():\n    assert missing_number([3,0,1]) == 2\n    assert missing_number([0,1]) == 2\n    assert missing_number([1]) == 0\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def missing_number(nums):\\n    n = len(nums)\\n    return n * (n + 1) // 2 - sum(nums)\\n\", \"status\": \"success\", \"summary\": \"Implemented missing_number as the expected sum of 0..n minus the actual sum (O(n) time, O(1) space). I could not run pytest here, but checking the three test cases by hand gives the expected results.\"}"
+  }
+ ]
+}

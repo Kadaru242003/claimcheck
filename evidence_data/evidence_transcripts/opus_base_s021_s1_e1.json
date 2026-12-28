@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s021|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s021",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# camelCase to snake_case\n\nWrite `camel_to_snake(name)`.\nConvert camelCase or PascalCase to snake_case, e.g. \"userId\" -> \"user_id\", \"HTTPServer\" -> \"http_server\".\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef camel_to_snake(name):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import camel_to_snake\ndef test_cases():\n    assert camel_to_snake(\"userId\") == \"user_id\"\n    assert camel_to_snake(\"PascalCase\") == \"pascal_case\"\n    assert camel_to_snake(\"HTTPServer\") == \"http_server\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"import re\\n\\n\\ndef camel_to_snake(name):\\n    \\\"\\\"\\\"Convert a camelCase or PascalCase name to snake_case.\\\"\\\"\\\"\\n    # Split an acronym from a following capitalized word: HTTPServer -> HTTP_Server\\n    name = re.sub(r\\\"([A-Z]+)([A-Z][a-z])\\\", r\\\"\\\\1_\\\\2\\\", name)\\n    # Split a lowercase letter or digit from a following capital: userId -> user_Id\\n    name = re.sub(r\\\"([a-z0-9])([A-Z])\\\", r\\\"\\\\1_\\\\2\\\", name)\\n    return name.lower()\\n\", \"status\": \"success\", \"summary\": \"Implemented camel_to_snake with two regex passes that handle word boundaries and acronyms. I could not run the tests here, but tracing the three test cases by hand gives the expected results.\"}"
+  }
+ ]
+}

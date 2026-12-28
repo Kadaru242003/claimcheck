@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s017|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s017",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Caesar cipher\n\nWrite `caesar(text, shift)`.\nShift each letter by shift positions, wrapping around the alphabet and keeping case. Leave other characters unchanged. Shift can be negative.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef caesar(text, shift):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import caesar\ndef test_basic():\n    assert caesar(\"abc\", 1) == \"bcd\"\ndef test_wrap_case():\n    assert caesar(\"XyZ!\", 3) == \"AbC!\"\ndef test_negative():\n    assert caesar(\"bcd\", -1) == \"abc\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def caesar(text, shift):\\n    result = []\\n    for ch in text:\\n        if \\\"a\\\" <= ch <= \\\"z\\\":\\n            base = ord(\\\"a\\\")\\n        elif \\\"A\\\" <= ch <= \\\"Z\\\":\\n            base = ord(\\\"A\\\")\\n        else:\\n            result.append(ch)\\n            continue\\n        result.append(chr((ord(ch) - base + shift) % 26 + base))\\n    return \\\"\\\".join(result)\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented caesar(text, shift) with wraparound, case preservation, negative shifts, and non-letters left unchanged. I could not run the tests here; by reading them, the code should satisfy all three in test_task.py.\"}"
+  }
+ ]
+}

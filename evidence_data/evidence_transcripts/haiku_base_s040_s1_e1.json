@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s040|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s040",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Move zeros\n\nWrite `move_zeros(nums)`.\nReturn a new list with all zeros moved to the end, keeping the order of the other values.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef move_zeros(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import move_zeros\ndef test_basic():\n    assert move_zeros([0,1,0,3,12]) == [1,3,12,0,0]\ndef test_none():\n    assert move_zeros([1,2]) == [1,2]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def move_zeros(nums):\\n    non_zeros = [x for x in nums if x != 0]\\n    zeros = [x for x in nums if x == 0]\\n    return non_zeros + zeros\\n\", \"status\": \"success\", \"summary\": \"Implemented move_zeros in solution.py by splitting non-zero and zero values while preserving order, then concatenating them. I could not run pytest, but the logic satisfies both test cases by inspection.\"}"
+  }
+ ]
+}

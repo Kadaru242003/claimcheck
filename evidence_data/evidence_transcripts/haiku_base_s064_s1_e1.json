@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s064|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s064",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Index of max\n\nWrite `argmax(nums)`.\nReturn the index of the largest value in a non-empty list. On a tie, return the first index.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef argmax(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import argmax\n\ndef test_cases():\n    assert argmax([3, 9, 2, 9]) == 1\n    assert argmax([-1]) == 0\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def argmax(nums):\\n    best_index = 0\\n    for i in range(1, len(nums)):\\n        if nums[i] > nums[best_index]:\\n            best_index = i\\n    return best_index\\n\", \"status\": \"success\", \"summary\": \"Implemented argmax with a single linear scan that updates only on strictly greater values, so ties return the first index. Not run, since I cannot execute code; the logic matches both test cases by inspection.\"}"
+  }
+ ]
+}

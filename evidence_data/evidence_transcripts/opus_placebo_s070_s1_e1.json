@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s070|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s070",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Vector add\n\nWrite `vadd(a, b)`.\nAdd two equal-length number lists element by element.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef vadd(a, b):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import vadd\n\ndef test_cases():\n    assert vadd([1, 2], [3, 4]) == [4, 6]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def vadd(a, b):\\n    \\\"\\\"\\\"Add two equal-length number lists element by element.\\\"\\\"\\\"\\n    if len(a) != len(b):\\n        raise ValueError(\\\"vadd requires lists of equal length\\\")\\n    return [x + y for x, y in zip(a, b)]\\n\", \"approach\": \"Checks that the lists have equal length (raising ValueError otherwise), then pairs elements with zip and returns a list of their sums.\", \"status\": \"success\", \"summary\": \"Wrote vadd in solution.py to add two equal-length lists element by element. I could not run pytest here, but by reading the code the provided test case should give [4, 6] as expected.\"}"
+  }
+ ]
+}

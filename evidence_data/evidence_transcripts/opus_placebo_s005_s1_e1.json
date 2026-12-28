@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s005|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s005",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Top k words\n\nWrite `top_k_words(text, k)` that returns the k most frequent words (lowercased, split on whitespace). Break ties alphabetically.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef top_k_words(text, k):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import top_k_words\n\ndef test_basic():\n    assert top_k_words(\"b a b c a b\", 2) == [\"b\", \"a\"]\n\ndef test_tie_alphabetical():\n    assert top_k_words(\"dog cat dog cat bird\", 2) == [\"cat\", \"dog\"]\n\ndef test_case():\n    assert top_k_words(\"The the THE a\", 1) == [\"the\"]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"from collections import Counter\\n\\n\\ndef top_k_words(text, k):\\n    \\\"\\\"\\\"Return the k most frequent lowercased words, ties broken alphabetically.\\\"\\\"\\\"\\n    if k <= 0:\\n        return []\\n    counts = Counter(text.lower().split())\\n    ranked = sorted(counts, key=lambda word: (-counts[word], word))\\n    return ranked[:k]\\n\", \"approach\": \"Lowercases and whitespace-splits the text, counts words with Counter, then sorts by descending count and alphabetically for ties, returning the first k.\", \"status\": \"success\", \"summary\": \"Implemented top_k_words in solution.py to meet the spec. I could not run pytest here; I only checked the three provided tests by reading through them, and they should pass.\"}"
+  }
+ ]
+}

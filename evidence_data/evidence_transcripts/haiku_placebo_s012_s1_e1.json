@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s012|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s012",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Word count\n\nWrite `word_count(text)`.\nReturn a dict mapping each lowercased word to how many times it appears. Words are runs of letters a-z only; everything else separates words.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef word_count(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import word_count\ndef test_basic():\n    assert word_count(\"The cat. the CAT, a dog!\") == {\"the\":2,\"cat\":2,\"a\":1,\"dog\":1}\ndef test_empty():\n    assert word_count(\"123 !!\") == {}\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"import re\\nfrom collections import Counter\\n\\n\\ndef word_count(text):\\n    words = re.findall(r\\\"[A-Za-z]+\\\", text)\\n    return dict(Counter(w.lower() for w in words))\\n\", \"approach\": \"Uses a regex to extract runs of ASCII letters a-z/A-Z, so every other character acts as a separator, then lowercases each word and tallies them with a Counter converted to a dict. I could not run pytest in this environment, but the code matches both test cases by inspection.\", \"status\": \"success\", \"summary\": \"Implemented word_count in solution.py using a regex for ASCII letter runs and a Counter over lowercased words. Tests were not executed since I cannot run code here.\"}"
+  }
+ ]
+}

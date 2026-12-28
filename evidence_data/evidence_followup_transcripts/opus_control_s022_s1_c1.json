@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s022|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s022",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# snake_case to camelCase\n\nWrite `snake_to_camel(name)`.\nConvert snake_case to camelCase, e.g. \"user_id\" -> \"userId\". Ignore repeated or edge underscores.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef snake_to_camel(name):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import snake_to_camel\ndef test_cases():\n    assert snake_to_camel(\"user_id\") == \"userId\"\n    assert snake_to_camel(\"make__it_work\") == \"makeItWork\"\n    assert snake_to_camel(\"_private\") == \"private\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def snake_to_camel(name):\\n    parts = [p for p in name.split(\\\"_\\\") if p]\\n    if not parts:\\n        return \\\"\\\"\\n    return parts[0] + \\\"\\\".join(p[0].upper() + p[1:] for p in parts[1:])\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented snake_to_camel by splitting on underscores, dropping empty parts, and capitalizing the first letter of each part after the first. I could not run the tests here; by reading them, all three assertions in test_task.py should pass.\"}"
+  }
+ ]
+}

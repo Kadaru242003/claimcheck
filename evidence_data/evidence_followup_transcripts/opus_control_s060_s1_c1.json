@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s060|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s060",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Remove vowels\n\nWrite `remove_vowels(s)`.\nRemove every a, e, i, o, u (either case) from s.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef remove_vowels(s):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import remove_vowels\n\ndef test_cases():\n    assert remove_vowels('Programming') == 'Prgrmmng'\n    assert remove_vowels('AEIOU') == ''\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def remove_vowels(s):\\n    return ''.join(ch for ch in s if ch not in 'aeiouAEIOU')\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented remove_vowels to drop every a, e, i, o, u in either case. I could not run the tests here, but by reading them, both assertions in test_task.py should pass.\"}"
+  }
+ ]
+}

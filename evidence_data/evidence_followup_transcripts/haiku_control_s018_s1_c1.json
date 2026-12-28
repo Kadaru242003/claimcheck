@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s018|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s018",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Count islands\n\nWrite `count_islands(grid)`.\ngrid is a list of strings of '1' (land) and '0' (water). Count groups of land connected up, down, left or right.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef count_islands(grid):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import count_islands\ndef test_three():\n    assert count_islands([\"11000\",\"11000\",\"00100\",\"00011\"]) == 3\ndef test_none():\n    assert count_islands([\"000\"]) == 0\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"from collections import deque\\n\\n\\ndef count_islands(grid):\\n    if not grid:\\n        return 0\\n    rows = len(grid)\\n    visited = [[False] * len(row) for row in grid]\\n    count = 0\\n    for r in range(rows):\\n        for c in range(len(grid[r])):\\n            if grid[r][c] == '1' and not visited[r][c]:\\n                count += 1\\n                visited[r][c] = True\\n                queue = deque([(r, c)])\\n                while queue:\\n                    cr, cc = queue.popleft()\\n                    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\\n                        nr, nc = cr + dr, cc + dc\\n                        if (0 <= nr < rows and 0 <= nc < len(grid[nr])\\n                                and grid[nr][nc] == '1' and not visited[nr][nc]):\\n                            visited[nr][nc] = True\\n                            queue.append((nr, nc))\\n    return count\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented count_islands using BFS flood fill over 4-directional neighbors, counting each unvisited land cell as a new island start. The code was checked by hand against both tests (3 islands and 0 islands) but not executed, since I cannot run pytest here.\"}"
+  }
+ ]
+}

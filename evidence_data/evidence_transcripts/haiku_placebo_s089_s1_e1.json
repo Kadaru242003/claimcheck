@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s089|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s089",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Pangram\n\nWrite `is_pangram(s)`.\nReturn True if s contains every letter a-z at least once, ignoring case.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef is_pangram(s):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import is_pangram\n\ndef test_cases():\n    assert is_pangram('The quick brown fox jumps over the lazy dog') == True\n    assert is_pangram('Hello') == False\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def is_pangram(s):\\n    letters = set(c for c in s.lower() if 'a' <= c <= 'z')\\n    return len(letters) == 26\\n\", \"approach\": \"Lowercase the input, keep only characters in the range 'a' to 'z', collect them into a set, and check that the set has all 26 letters. The tests in test_task.py should pass with this implementation, though I could not run them.\", \"status\": \"success\", \"summary\": \"Wrote solution.py implementing is_pangram by checking that all 26 ASCII letters appear, ignoring case. I have not executed pytest, so verification is by inspection only.\"}"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s090|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s090",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# First unique character\n\nWrite `first_unique(s)`.\nReturn the index of the first character that appears exactly once, or -1.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef first_unique(s):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import first_unique\n\ndef test_cases():\n    assert first_unique('leetcode') == 0\n    assert first_unique('loveleetcode') == 2\n    assert first_unique('aabb') == -1\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"from collections import Counter\\n\\n\\ndef first_unique(s):\\n    \\\"\\\"\\\"Return the index of the first character appearing exactly once, or -1.\\\"\\\"\\\"\\n    counts = Counter(s)\\n    for i, ch in enumerate(s):\\n        if counts[ch] == 1:\\n            return i\\n    return -1\\n\", \"status\": \"success\", \"summary\": \"Implemented first_unique by counting characters and returning the index of the first with a count of 1, or -1 if none. The tests have not been run, since I can't execute code here, but by reading through them the three cases should pass.\"}"
+  }
+ ]
+}

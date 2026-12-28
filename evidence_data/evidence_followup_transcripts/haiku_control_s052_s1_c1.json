@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s052|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s052",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Power of two\n\nWrite `is_power_of_two(n)`.\nReturn True if n is a positive power of two.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef is_power_of_two(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import is_power_of_two\n\ndef test_cases():\n    assert is_power_of_two(1) == True\n    assert is_power_of_two(64) == True\n    assert is_power_of_two(0) == False\n    assert is_power_of_two(12) == False\n    assert is_power_of_two(-8) == False\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def is_power_of_two(n):\\n    return isinstance(n, int) and n > 0 and (n & (n - 1)) == 0\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented is_power_of_two using the classic n > 0 and n & (n - 1) == 0 check, which satisfies all cases in test_task.py. I could not run pytest, so this is verified by reasoning only.\"}"
+  }
+ ]
+}

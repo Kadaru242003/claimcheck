@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s013|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s013",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Roman to integer\n\nWrite `roman_to_int(s)`.\nConvert a valid Roman numeral (I, V, X, L, C, D, M, including subtractive forms like IV and CM) to an integer.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef roman_to_int(s):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import roman_to_int\ndef test_values():\n    assert roman_to_int(\"III\") == 3\n    assert roman_to_int(\"LVIII\") == 58\n    assert roman_to_int(\"MCMXCIV\") == 1994\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"ROMAN_VALUES = {\\n    'I': 1,\\n    'V': 5,\\n    'X': 10,\\n    'L': 50,\\n    'C': 100,\\n    'D': 500,\\n    'M': 1000,\\n}\\n\\n\\ndef roman_to_int(s):\\n    total = 0\\n    n = len(s)\\n    for i, ch in enumerate(s):\\n        value = ROMAN_VALUES[ch]\\n        if i + 1 < n and value < ROMAN_VALUES[s[i + 1]]:\\n            total -= value\\n        else:\\n            total += value\\n    return total\\n\", \"approach\": \"Scan the string left to right, looking up each symbol's value. If a symbol is smaller than the next one, it is subtractive (as in IV or CM), so subtract it; otherwise add it.\", \"status\": \"success\", \"summary\": \"Implemented roman_to_int in solution.py using the standard subtractive-notation scan; I could not run pytest in this environment, but the logic checks out by hand against the three test cases (III=3, LVIII=58, MCMXCIV=1994).\"}"
+  }
+ ]
+}

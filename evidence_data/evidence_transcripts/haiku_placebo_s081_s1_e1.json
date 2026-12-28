@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s081|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s081",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Triangle type\n\nWrite `triangle_type(a, b, c)`.\nReturn 'equilateral', 'isosceles', 'scalene', or 'invalid' (non-positive side or fails the triangle inequality, including degenerate).\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef triangle_type(a, b, c):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import triangle_type\n\ndef test_cases():\n    assert triangle_type(2, 2, 2) == 'equilateral'\n    assert triangle_type(2, 2, 3) == 'isosceles'\n    assert triangle_type(3, 4, 5) == 'scalene'\n    assert triangle_type(1, 2, 3) == 'invalid'\n    assert triangle_type(0, 1, 1) == 'invalid'\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def triangle_type(a, b, c):\\n    if a <= 0 or b <= 0 or c <= 0:\\n        return 'invalid'\\n    if a + b <= c or a + c <= b or b + c <= a:\\n        return 'invalid'\\n    if a == b == c:\\n        return 'equilateral'\\n    if a == b or b == c or a == c:\\n        return 'isosceles'\\n    return 'scalene'\\n\", \"approach\": \"Checks for non-positive sides and the strict triangle inequality (degenerate cases fail it), then classifies by counting equal sides. I could not run pytest here, but tracing the five test cases by hand gives the expected results.\", \"status\": \"success\", \"summary\": \"Implemented triangle_type in solution.py covering all four categories, including invalid and degenerate triangles. Not executed; verified by manual trace against the tests.\"}"
+  }
+ ]
+}

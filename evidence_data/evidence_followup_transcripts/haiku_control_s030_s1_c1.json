@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s030|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s030",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Digit sum\n\nWrite `digit_sum(n)`.\nReturn the sum of the decimal digits of an integer. Ignore the sign.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef digit_sum(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import digit_sum\ndef test_values():\n    assert digit_sum(1234) == 10\n    assert digit_sum(-905) == 14\n    assert digit_sum(0) == 0\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def digit_sum(n):\\n    return sum(int(d) for d in str(abs(n)))\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented digit_sum by taking the absolute value, converting to a string, and summing the integer value of each digit. This satisfies the assertions in test_task.py (1234\u219210, -905\u219214, 0\u21920), though I could not run pytest to confirm.\"}"
+  }
+ ]
+}

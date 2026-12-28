@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s072|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s072",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Manhattan distance\n\nWrite `manhattan(p, q)`.\nReturn the Manhattan distance between two points given as (x, y) tuples.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef manhattan(p, q):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import manhattan\n\ndef test_cases():\n    assert manhattan((1, 2), (4, -2)) == 7\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def manhattan(p, q):\\n    \\\"\\\"\\\"Return the Manhattan distance between two (x, y) points.\\\"\\\"\\\"\\n    return abs(p[0] - q[0]) + abs(p[1] - q[1])\\n\", \"status\": \"success\", \"summary\": \"Implemented manhattan(p, q) as the sum of absolute x and y differences. I could not run the tests here, but by hand the provided case gives |1-4| + |2-(-2)| = 7, as expected.\"}"
+  }
+ ]
+}

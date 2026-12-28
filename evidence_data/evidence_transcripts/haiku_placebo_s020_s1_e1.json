@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s020|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s020",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Valid IPv4\n\nWrite `is_ipv4(s)`.\nReturn True if s is a valid IPv4 address: four decimal parts 0-255 separated by dots, no leading zeros (except the single digit 0), no extra characters.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef is_ipv4(s):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import is_ipv4\ndef test_valid():\n    assert is_ipv4(\"192.168.0.1\") is True\n    assert is_ipv4(\"0.0.0.0\") is True\ndef test_invalid():\n    for bad in [\"256.1.1.1\", \"01.2.3.4\", \"1.2.3\", \"1.2.3.4.5\", \"a.b.c.d\", \"1.2.3.4 \"]:\n        assert is_ipv4(bad) is False\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def is_ipv4(s):\\n    if not isinstance(s, str):\\n        return False\\n    parts = s.split(\\\".\\\")\\n    if len(parts) != 4:\\n        return False\\n    for p in parts:\\n        if not p or not all(c in \\\"0123456789\\\" for c in p):\\n            return False\\n        if len(p) > 1 and p[0] == \\\"0\\\":\\n            return False\\n        if int(p) > 255:\\n            return False\\n    return True\\n\", \"approach\": \"Splits the string on dots, requires exactly four parts, and checks each part is non-empty ASCII digits with no leading zero (unless it is just '0') and value at most 255. Using an explicit digit set avoids accepting Unicode digits or whitespace.\", \"status\": \"success\", \"summary\": \"Wrote solution.py implementing is_ipv4 to satisfy the task rules and the provided tests; I could not run pytest in this environment, so it is verified by reasoning only.\"}"
+  }
+ ]
+}

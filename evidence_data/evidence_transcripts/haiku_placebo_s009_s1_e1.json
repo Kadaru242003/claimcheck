@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s009|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s009",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Two sum\n\nWrite `two_sum(nums, target)`.\nReturn the indices [i, j] with i < j of the two numbers that add up to target. Exactly one answer exists.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef two_sum(nums, target):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import two_sum\ndef test_basic():\n    assert two_sum([2,7,11,15], 9) == [0,1]\ndef test_later():\n    assert two_sum([3,2,4], 6) == [1,2]\ndef test_dupes():\n    assert two_sum([3,3], 6) == [0,1]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def two_sum(nums, target):\\n    seen = {}\\n    for j, value in enumerate(nums):\\n        complement = target - value\\n        if complement in seen:\\n            return [seen[complement], j]\\n        seen[value] = j\\n    return None\\n\", \"approach\": \"Scans the list once while storing each value's index in a dict. For each element, it checks whether the complement (target minus value) was already seen, and if so returns the earlier index followed by the current one, which keeps i < j.\", \"status\": \"success\", \"summary\": \"Wrote a single-pass hash-map solution to solution.py that satisfies the three provided tests by hand-trace, including the duplicate-value case. I could not run pytest in this environment.\"}"
+  }
+ ]
+}

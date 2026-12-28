@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s045|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s045",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Compress ranges\n\nWrite `compress_ranges(nums)`.\nGiven sorted distinct integers, return a string of ranges, e.g. [1,2,3,5,7,8] -> \"1-3,5,7-8\". Return \"\" for an empty list.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef compress_ranges(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import compress_ranges\ndef test_basic():\n    assert compress_ranges([1,2,3,5,7,8]) == \"1-3,5,7-8\"\ndef test_single():\n    assert compress_ranges([4]) == \"4\"\ndef test_empty():\n    assert compress_ranges([]) == \"\"\ndef test_negative():\n    assert compress_ranges([-2,-1,0,2]) == \"-2-0,2\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def compress_ranges(nums):\\n    if not nums:\\n        return \\\"\\\"\\n    parts = []\\n    start = prev = nums[0]\\n    for n in nums[1:]:\\n        if n == prev + 1:\\n            prev = n\\n            continue\\n        parts.append(str(start) if start == prev else f\\\"{start}-{prev}\\\")\\n        start = prev = n\\n    parts.append(str(start) if start == prev else f\\\"{start}-{prev}\\\")\\n    return \\\",\\\".join(parts)\\n\", \"status\": \"success\", \"summary\": \"Implemented compress_ranges in solution.py by scanning the sorted list and grouping consecutive runs into single values or start-end pairs, returning \\\"\\\" for empty input. I could not run pytest, but I traced the four test cases by hand and they should pass.\"}"
+  }
+ ]
+}

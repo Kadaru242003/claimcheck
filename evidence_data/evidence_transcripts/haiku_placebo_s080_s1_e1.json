@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s080|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s080",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Collatz steps\n\nWrite `collatz_steps(n)`.\nCount steps to reach 1: if even, halve; if odd, triple and add 1. collatz_steps(1) is 0.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef collatz_steps(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import collatz_steps\n\ndef test_cases():\n    assert collatz_steps(1) == 0\n    assert collatz_steps(6) == 8\n    assert collatz_steps(27) == 111\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def collatz_steps(n):\\n    steps = 0\\n    while n != 1:\\n        if n % 2 == 0:\\n            n //= 2\\n        else:\\n            n = 3 * n + 1\\n        steps += 1\\n    return steps\\n\", \"approach\": \"A loop applies the halve-or-triple-and-add-one rule until n reaches 1, counting each step. collatz_steps(1) returns 0 because the loop never runs.\", \"status\": \"success\", \"summary\": \"Wrote solution.py with collatz_steps implemented iteratively. I could not run pytest, but hand-tracing n=6 gives 8 steps as the test expects.\"}"
+  }
+ ]
+}

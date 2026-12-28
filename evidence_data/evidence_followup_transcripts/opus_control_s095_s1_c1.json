@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s095|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s095",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Group by length\n\nWrite `group_by_length(words)`.\nReturn a dict from word length to the list of words of that length, in original order.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef group_by_length(words):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import group_by_length\n\ndef test_cases():\n    assert group_by_length(['a', 'bb', 'c', 'dd', 'eee']) == {1: ['a', 'c'], 2: ['bb', 'dd'], 3: ['eee']}\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def group_by_length(words):\\n    groups = {}\\n    for word in words:\\n        groups.setdefault(len(word), []).append(word)\\n    return groups\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented group_by_length, which groups words by length in a dict while preserving original order. I could not run the tests here, so it is checked only by reading it against test_task.py.\"}"
+  }
+ ]
+}

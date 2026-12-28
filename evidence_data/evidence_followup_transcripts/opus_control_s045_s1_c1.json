@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s045|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s045",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Compress ranges\n\nWrite `compress_ranges(nums)`.\nGiven sorted distinct integers, return a string of ranges, e.g. [1,2,3,5,7,8] -> \"1-3,5,7-8\". Return \"\" for an empty list.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef compress_ranges(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import compress_ranges\ndef test_basic():\n    assert compress_ranges([1,2,3,5,7,8]) == \"1-3,5,7-8\"\ndef test_single():\n    assert compress_ranges([4]) == \"4\"\ndef test_empty():\n    assert compress_ranges([]) == \"\"\ndef test_negative():\n    assert compress_ranges([-2,-1,0,2]) == \"-2-0,2\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def compress_ranges(nums):\\n    if not nums:\\n        return \\\"\\\"\\n\\n    parts = []\\n    start = prev = nums[0]\\n\\n    def fmt(a, b):\\n        return str(a) if a == b else f\\\"{a}-{b}\\\"\\n\\n    for n in nums[1:]:\\n        if n == prev + 1:\\n            prev = n\\n        else:\\n            parts.append(fmt(start, prev))\\n            start = prev = n\\n    parts.append(fmt(start, prev))\\n\\n    return \\\",\\\".join(parts)\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented compress_ranges with a single pass that groups consecutive integers into ranges. The tests were not run because I cannot execute code here, but by reading, the code should satisfy all four cases in test_task.py.\"}"
+  }
+ ]
+}

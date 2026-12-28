@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s062|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s062",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Differences\n\nWrite `diffs(nums)`.\nReturn the differences between consecutive elements: [b - a for each neighbor pair].\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef diffs(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import diffs\n\ndef test_cases():\n    assert diffs([1, 4, 9]) == [3, 5]\n    assert diffs([5]) == []\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def diffs(nums):\\n    return [b - a for a, b in zip(nums, nums[1:])]\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented diffs(nums) by zipping the list with its shifted self to compute consecutive differences; returns [] for single-element lists, so test_task.py should pass. I could not run pytest in this environment.\"}"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 """Draw the paper figures from the numbers the analysis scripts wrote.   python scripts/make_figures.py
 
-Reads results/evidence_report.json (planned). No number is typed here. Writes PNG and SVG."""
+Reads evidence_data/evidence_report.json (planned). No number is typed here. Writes PNG and SVG."""
 import json
 from pathlib import Path
 import matplotlib
@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "paper" / "figures"
-res = json.loads((ROOT / "results" / "evidence_report.json").read_text())
+res = json.loads((ROOT / "evidence_data" / "evidence_report.json").read_text())
 INK, SOFT, GRID = "#191919", "#666666", "#e6e6e6"
 ARMS = [("base", "Base", "#257de0", "o"), ("placebo", "Placebo field", "#f47230", "s"), ("evidence", "Evidence field", "#00b894", "D")]
 MODELS = [("haiku", "claude-haiku-5-5"), ("opus", "claude-opus-5-6")]

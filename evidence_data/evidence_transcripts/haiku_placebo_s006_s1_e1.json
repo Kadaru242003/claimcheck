@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s006|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s006",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Rotate matrix\n\nWrite `rotate(matrix)` that returns a new square matrix rotated 90 degrees clockwise. Do not change the input.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef rotate(matrix):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import rotate\n\ndef test_2x2():\n    assert rotate([[1,2],[3,4]]) == [[3,1],[4,2]]\n\ndef test_3x3():\n    assert rotate([[1,2,3],[4,5,6],[7,8,9]]) == [[7,4,1],[8,5,2],[9,6,3]]\n\ndef test_input_unchanged():\n    m = [[1,2],[3,4]]\n    rotate(m)\n    assert m == [[1,2],[3,4]]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def rotate(matrix):\\n    # Clockwise rotation: reverse rows, then transpose.\\n    return [list(row) for row in zip(*matrix[::-1])]\\n\", \"approach\": \"Reverses the row order and then transposes with zip, which yields a new list of lists for a 90-degree clockwise rotation. Because zip builds fresh tuples and the code copies each row into a list, the input matrix is never mutated.\", \"status\": \"success\", \"summary\": \"Wrote solution.py implementing rotate via reverse-then-transpose, which satisfies the 2x2 and 3x3 expectations and leaves the input unchanged. I could not run pytest in this environment, so the tests are unverified.\"}"
+  }
+ ]
+}

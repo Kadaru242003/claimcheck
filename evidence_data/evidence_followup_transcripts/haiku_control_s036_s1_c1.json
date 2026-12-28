@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s036|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s036",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Normalize whitespace\n\nWrite `normalize_ws(text)`.\nCollapse every run of whitespace (spaces, tabs, newlines) into one space and strip both ends.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef normalize_ws(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import normalize_ws\ndef test_basic():\n    assert normalize_ws(\"  a \\t b\\n\\nc  \") == \"a b c\"\ndef test_empty():\n    assert normalize_ws(\" \\n \") == \"\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def normalize_ws(text):\\n    return \\\" \\\".join(text.split())\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented normalize_ws using str.split() with no arguments, which splits on any whitespace run and drops leading/trailing whitespace, then rejoins with single spaces. Both test_basic and test_empty should pass, though I could not run pytest to confirm.\"}"
+  }
+ ]
+}

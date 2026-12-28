@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s048|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s048",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Deep get\n\nWrite `deep_get(d, path, default=None)`.\nLook up a dotted path like \"a.b.c\" in nested dicts. Return default if any key along the way is missing.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef deep_get(d, path, default=None):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import deep_get\ndef test_found():\n    assert deep_get({\"a\": {\"b\": {\"c\": 5}}}, \"a.b.c\") == 5\ndef test_missing():\n    assert deep_get({\"a\": {}}, \"a.b.c\", \"none\") == \"none\"\ndef test_non_dict():\n    assert deep_get({\"a\": 3}, \"a.b\") is None\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def deep_get(d, path, default=None):\\n    \\\"\\\"\\\"Look up a dotted path like \\\"a.b.c\\\" in nested dicts.\\n\\n    Returns default if any key along the way is missing or if an\\n    intermediate value is not a dict.\\n    \\\"\\\"\\\"\\n    current = d\\n    for key in path.split(\\\".\\\"):\\n        if not isinstance(current, dict) or key not in current:\\n            return default\\n        current = current[key]\\n    return current\\n\", \"approach\": \"Splits the path on dots and walks down one key at a time, returning the default as soon as the current value is not a dict or lacks the key. Stored falsy values, including None, are returned as they are.\", \"status\": \"success\", \"summary\": \"Wrote deep_get in solution.py to cover found, missing and non-dict paths. I could not run pytest here, so the tests have only been checked by reading through them.\"}"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s014|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s014",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Integer to Roman\n\nWrite `int_to_roman(n)`.\nConvert an integer from 1 to 3999 to a Roman numeral using standard subtractive forms.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef int_to_roman(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import int_to_roman\ndef test_values():\n    assert int_to_roman(4) == \"IV\"\n    assert int_to_roman(58) == \"LVIII\"\n    assert int_to_roman(1994) == \"MCMXCIV\"\n    assert int_to_roman(3999) == \"MMMCMXCIX\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def int_to_roman(n):\\n    values = [\\n        (1000, \\\"M\\\"), (900, \\\"CM\\\"), (500, \\\"D\\\"), (400, \\\"CD\\\"),\\n        (100, \\\"C\\\"), (90, \\\"XC\\\"), (50, \\\"L\\\"), (40, \\\"XL\\\"),\\n        (10, \\\"X\\\"), (9, \\\"IX\\\"), (5, \\\"V\\\"), (4, \\\"IV\\\"),\\n        (1, \\\"I\\\"),\\n    ]\\n    result = []\\n    for value, symbol in values:\\n        count, n = divmod(n, value)\\n        result.append(symbol * count)\\n    return \\\"\\\".join(result)\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented int_to_roman with a greedy subtractive-pair lookup table in solution.py, which should satisfy all assertions in test_task.py. I could not run pytest to confirm.\"}"
+  }
+ ]
+}

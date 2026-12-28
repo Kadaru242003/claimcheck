@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s059|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s059",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Kebab case\n\nWrite `kebab(text)`.\nLowercase the text and join its whitespace-separated words with hyphens.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef kebab(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import kebab\n\ndef test_cases():\n    assert kebab('Hello Big World') == 'hello-big-world'\n    assert kebab('  one  ') == 'one'\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def kebab(text):\\n    return '-'.join(text.lower().split())\\n\", \"approach\": \"Lowercases the text, splits it on any whitespace (which also drops leading, trailing and repeated whitespace), and joins the words with hyphens.\", \"status\": \"success\", \"summary\": \"Wrote kebab(text) in solution.py to meet the spec. The tests have not been run because I can't execute code here, but by reading them, both assertions should pass.\"}"
+  }
+ ]
+}

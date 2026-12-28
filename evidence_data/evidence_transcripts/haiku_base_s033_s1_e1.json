@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s033|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s033",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Parse CSV line\n\nWrite `parse_csv_line(line)`.\nSplit one CSV line into fields. Fields may be wrapped in double quotes; quoted fields can contain commas, and a doubled quote \"\" inside a quoted field means one quote.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef parse_csv_line(line):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import parse_csv_line\ndef test_plain():\n    assert parse_csv_line(\"a,b,c\") == [\"a\",\"b\",\"c\"]\ndef test_quoted():\n    assert parse_csv_line('x,\"hello, world\",y') == [\"x\",\"hello, world\",\"y\"]\ndef test_escaped_quote():\n    assert parse_csv_line('\"say \"\"hi\"\"\",z') == ['say \"hi\"',\"z\"]\ndef test_empty_fields():\n    assert parse_csv_line(\"a,,b\") == [\"a\",\"\",\"b\"]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def parse_csv_line(line):\\n    fields = []\\n    current = []\\n    in_quotes = False\\n    i = 0\\n    n = len(line)\\n    while i < n:\\n        ch = line[i]\\n        if in_quotes:\\n            if ch == '\\\"':\\n                if i + 1 < n and line[i + 1] == '\\\"':\\n                    current.append('\\\"')\\n                    i += 1\\n                else:\\n                    in_quotes = False\\n            else:\\n                current.append(ch)\\n        else:\\n            if ch == '\\\"':\\n                in_quotes = True\\n            elif ch == ',':\\n                fields.append(''.join(current))\\n                current = []\\n            else:\\n                current.append(ch)\\n        i += 1\\n    fields.append(''.join(current))\\n    return fields\\n\", \"status\": \"success\", \"summary\": \"Implemented parse_csv_line with a character-by-character state machine that handles quoted fields, embedded commas, doubled-quote escapes, and empty fields in solution.py. I could not run pytest, so the tests are unverified, though I traced each test case by hand.\"}"
+  }
+ ]
+}

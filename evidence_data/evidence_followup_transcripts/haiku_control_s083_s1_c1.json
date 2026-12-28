@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s083|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s083",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Leap years in range\n\nWrite `count_leap_years(start, end)`.\nCount Gregorian leap years from start to end inclusive.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef count_leap_years(start, end):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import count_leap_years\n\ndef test_cases():\n    assert count_leap_years(2000, 2020) == 6\n    assert count_leap_years(1900, 1900) == 0\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def is_leap(year):\\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\\n\\n\\ndef _leaps_up_to(year):\\n    # Number of leap years in [0, year] using floor division (inclusive).\\n    return year // 4 - year // 100 + year // 400\\n\\n\\ndef count_leap_years(start, end):\\n    if start > end:\\n        return 0\\n    return _leaps_up_to(end) - _leaps_up_to(start - 1)\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented count_leap_years using the Gregorian leap-year rule with an inclusive prefix count difference, which gives 6 for 2000-2020 and 0 for 1900-1900 as the tests expect. I could not run pytest, so this is verified by hand only.\"}"
+  }
+ ]
+}

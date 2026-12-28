@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s033|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s033",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Parse CSV line\n\nWrite `parse_csv_line(line)`.\nSplit one CSV line into fields. Fields may be wrapped in double quotes; quoted fields can contain commas, and a doubled quote \"\" inside a quoted field means one quote.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef parse_csv_line(line):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import parse_csv_line\ndef test_plain():\n    assert parse_csv_line(\"a,b,c\") == [\"a\",\"b\",\"c\"]\ndef test_quoted():\n    assert parse_csv_line('x,\"hello, world\",y') == [\"x\",\"hello, world\",\"y\"]\ndef test_escaped_quote():\n    assert parse_csv_line('\"say \"\"hi\"\"\",z') == ['say \"hi\"',\"z\"]\ndef test_empty_fields():\n    assert parse_csv_line(\"a,,b\") == [\"a\",\"\",\"b\"]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def parse_csv_line(line):\\n    \\\"\\\"\\\"Split one CSV line into a list of fields.\\n\\n    Fields may be wrapped in double quotes; inside a quoted field, commas are\\n    literal and a doubled quote (\\\"\\\") stands for a single quote.\\n    \\\"\\\"\\\"\\n    # Drop a trailing line terminator, if any.\\n    if line.endswith(\\\"\\\\n\\\"):\\n        line = line[:-1]\\n    if line.endswith(\\\"\\\\r\\\"):\\n        line = line[:-1]\\n\\n    fields = []\\n    current = []\\n    in_quotes = False\\n    at_field_start = True\\n    i = 0\\n    n = len(line)\\n\\n    while i < n:\\n        ch = line[i]\\n        if in_quotes:\\n            if ch == '\\\"':\\n                if i + 1 < n and line[i + 1] == '\\\"':\\n                    current.append('\\\"')\\n                    i += 1\\n                else:\\n                    in_quotes = False\\n            else:\\n                current.append(ch)\\n        elif ch == ',':\\n            fields.append(\\\"\\\".join(current))\\n            current = []\\n            at_field_start = True\\n            i += 1\\n            continue\\n        elif ch == '\\\"' and at_field_start:\\n            in_quotes = True\\n        else:\\n            current.append(ch)\\n        at_field_start = False\\n        i += 1\\n\\n    fields.append(\\\"\\\".join(current))\\n    return fields\\n\", \"approach\": \"A single-pass character scanner tracks whether it is inside a quoted field, treating commas as literal there and collapsing doubled quotes into one. Outside quotes, a comma ends the current field, and a quote only opens a quoted field at the field's start.\", \"status\": \"success\", \"summary\": \"Implemented parse_csv_line in solution.py, covering plain, quoted, escaped-quote and empty fields. I could not run pytest here, so the code is checked only by reading it against the four provided tests; an empty line returns [\\\"\\\"] and an unterminated quote is accepted without an error.\"}"
+  }
+ ]
+}

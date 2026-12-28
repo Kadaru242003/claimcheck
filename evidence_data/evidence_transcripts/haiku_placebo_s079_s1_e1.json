@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s079|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s079",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Armstrong number\n\nWrite `is_armstrong(n)`.\nReturn True if n equals the sum of its digits each raised to the number of digits (e.g. 153 = 1^3 + 5^3 + 3^3).\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef is_armstrong(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import is_armstrong\n\ndef test_cases():\n    assert is_armstrong(153) == True\n    assert is_armstrong(9474) == True\n    assert is_armstrong(10) == False\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def is_armstrong(n):\\n    if n < 0:\\n        return False\\n    digits = str(n)\\n    k = len(digits)\\n    return sum(int(d) ** k for d in digits) == n\\n\", \"approach\": \"Convert the number to its digit string, raise each digit to the power of the digit count, sum them, and compare with the original number. Negative numbers are rejected since they have no digit-based Armstrong form.\", \"status\": \"success\", \"summary\": \"Implemented is_armstrong in solution.py; it satisfies the three test cases (153, 9474 true; 10 false). I could not run pytest in this environment, so verification is by reasoning only.\"}"
+  }
+ ]
+}

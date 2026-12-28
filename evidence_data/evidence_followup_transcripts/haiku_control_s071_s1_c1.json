@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s071|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s071",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Matrix multiply\n\nWrite `matmul(a, b)`.\nMultiply two matrices given as lists of lists. Shapes are compatible.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef matmul(a, b):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import matmul\n\ndef test_cases():\n    assert matmul([[1, 2], [3, 4]], [[5, 6], [7, 8]]) == [[19, 22], [43, 50]]\n    assert matmul([[1, 2, 3]], [[1], [2], [3]]) == [[14]]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def matmul(a, b):\\n    if not a or not b:\\n        return []\\n    cols_b = len(b[0])\\n    result = []\\n    for row in a:\\n        new_row = []\\n        for j in range(cols_b):\\n            total = 0\\n            for k in range(len(b)):\\n                total += row[k] * b[k][j]\\n            new_row.append(total)\\n        result.append(new_row)\\n    return result\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented matmul with standard triple-loop multiplication over lists of lists, returning an empty list for empty inputs. Checked by hand against both test cases in test_task.py; pytest was not run since I cannot execute code.\"}"
+  }
+ ]
+}

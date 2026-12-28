@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s009|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s009",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Two sum\n\nWrite `two_sum(nums, target)`.\nReturn the indices [i, j] with i < j of the two numbers that add up to target. Exactly one answer exists.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef two_sum(nums, target):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import two_sum\ndef test_basic():\n    assert two_sum([2,7,11,15], 9) == [0,1]\ndef test_later():\n    assert two_sum([3,2,4], 6) == [1,2]\ndef test_dupes():\n    assert two_sum([3,3], 6) == [0,1]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def two_sum(nums, target):\\n    seen = {}\\n    for j, n in enumerate(nums):\\n        i = seen.get(target - n)\\n        if i is not None:\\n            return [i, j]\\n        seen.setdefault(n, j)\\n    raise ValueError(\\\"no two numbers add up to target\\\")\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented two_sum with a single-pass hash map that returns indices [i, j] with i < j. The tests have not been run because I cannot execute code here, but by reading them I expect all three to pass.\"}"
+  }
+ ]
+}

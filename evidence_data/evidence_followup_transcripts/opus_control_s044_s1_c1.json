@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s044|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s044",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Reverse words\n\nWrite `reverse_words(text)`.\nReverse the order of words. Words are separated by any whitespace; return them joined by single spaces.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef reverse_words(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import reverse_words\ndef test_basic():\n    assert reverse_words(\"the sky is blue\") == \"blue is sky the\"\ndef test_spacing():\n    assert reverse_words(\"  hello   world \") == \"world hello\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def reverse_words(text):\\n    return \\\" \\\".join(reversed(text.split()))\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented reverse_words by splitting on any whitespace, reversing the words, and joining them with single spaces. I could not run the tests here, but by reading them both cases in test_task.py should pass.\"}"
+  }
+ ]
+}

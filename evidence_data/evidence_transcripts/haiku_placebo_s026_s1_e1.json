@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s026|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s026",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Fibonacci\n\nWrite `fib(n)`.\nReturn the nth Fibonacci number with fib(0) = 0 and fib(1) = 1. Must handle n up to 90 quickly.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef fib(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import fib\ndef test_small():\n    assert [fib(i) for i in range(8)] == [0,1,1,2,3,5,8,13]\ndef test_large():\n    assert fib(90) == 2880067194370816120\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def fib(n):\\n    if n < 0:\\n        raise ValueError(\\\"n must be non-negative\\\")\\n    a, b = 0, 1\\n    for _ in range(n):\\n        a, b = b, a + b\\n    return a\\n\", \"approach\": \"Iterative two-variable loop that advances the pair (F(k), F(k+1)) n times, returning F(n); this is O(n) and handles n=90 instantly since Python integers are arbitrary precision.\", \"status\": \"success\", \"summary\": \"Implemented fib(n) in solution.py with an iterative loop that returns 0 for n=0 and 1 for n=1, matching both tests; I could not run pytest in this environment, so verification is by inspection only.\"}"
+  }
+ ]
+}

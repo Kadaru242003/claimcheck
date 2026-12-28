@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s034|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s034",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Median\n\nWrite `median(nums)`.\nReturn the median of a non-empty list of numbers. For an even count, return the mean of the two middle values.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef median(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import median\ndef test_odd():\n    assert median([3,1,2]) == 2\ndef test_even():\n    assert median([4,1,3,2]) == 2.5\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def median(nums):\\n    \\\"\\\"\\\"Return the median of a non-empty list of numbers.\\\"\\\"\\\"\\n    if not nums:\\n        raise ValueError(\\\"median() requires a non-empty list\\\")\\n    ordered = sorted(nums)\\n    mid = len(ordered) // 2\\n    if len(ordered) % 2:\\n        return ordered[mid]\\n    return (ordered[mid - 1] + ordered[mid]) / 2\\n\", \"status\": \"success\", \"summary\": \"Implemented median(nums) by sorting a copy and returning the middle value, or the mean of the two middle values for even counts; empty input raises ValueError. I could not run the tests here, but by reading them, both the odd and even cases should pass.\"}"
+  }
+ ]
+}

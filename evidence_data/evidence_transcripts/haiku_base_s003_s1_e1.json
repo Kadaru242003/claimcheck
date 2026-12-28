@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s003|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s003",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Parse duration\n\nWrite `parse_duration(text)` that turns strings like \"1h30m\", \"45m\", \"2h\" or \"1h5m30s\" into a total number of seconds (int). Units are h, m, s and always appear in that order. Raise ValueError for an empty string or unknown unit.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef parse_duration(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nimport pytest\nfrom solution import parse_duration\n\ndef test_hours_minutes():\n    assert parse_duration(\"1h30m\") == 5400\n\ndef test_all_units():\n    assert parse_duration(\"1h5m30s\") == 3930\n\ndef test_minutes_only():\n    assert parse_duration(\"45m\") == 2700\n\ndef test_bad_unit():\n    with pytest.raises(ValueError):\n        parse_duration(\"5d\")\n\ndef test_empty():\n    with pytest.raises(ValueError):\n        parse_duration(\"\")\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"import re\\n\\n_DURATION_RE = re.compile(r\\\"(?:(\\\\d+)h)?(?:(\\\\d+)m)?(?:(\\\\d+)s)?\\\")\\n\\n\\ndef parse_duration(text):\\n    if not text:\\n        raise ValueError(\\\"empty duration string\\\")\\n    match = _DURATION_RE.fullmatch(text)\\n    if match is None or not any(match.groups()):\\n        raise ValueError(f\\\"invalid duration: {text!r}\\\")\\n    hours, minutes, seconds = (int(g) if g is not None else 0 for g in match.groups())\\n    return hours * 3600 + minutes * 60 + seconds\\n\", \"status\": \"success\", \"summary\": \"Implemented parse_duration in solution.py using a regex that enforces h, m, s order and raises ValueError for empty strings, unknown units, or malformed input. I could not run pytest, but the logic matches all five test cases by hand (e.g. \\\"1h5m30s\\\" gives 3930).\"}"
+  }
+ ]
+}

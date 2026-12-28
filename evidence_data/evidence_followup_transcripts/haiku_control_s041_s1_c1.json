@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s041|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s041",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Maximum subarray\n\nWrite `max_subarray(nums)`.\nReturn the largest sum of any non-empty contiguous subarray.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef max_subarray(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import max_subarray\ndef test_basic():\n    assert max_subarray([-2,1,-3,4,-1,2,1,-5,4]) == 6\ndef test_all_negative():\n    assert max_subarray([-3,-1,-2]) == -1\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def max_subarray(nums):\\n    best = nums[0]\\n    cur = nums[0]\\n    for x in nums[1:]:\\n        cur = max(x, cur + x)\\n        best = max(best, cur)\\n    return best\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented Kadane's algorithm in solution.py to return the maximum sum of a non-empty contiguous subarray, which should satisfy both tests in test_task.py. I could not run pytest, so this is unverified by execution.\"}"
+  }
+ ]
+}

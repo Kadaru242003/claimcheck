@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s057|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s057",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Longest word\n\nWrite `longest_word(text)`.\nReturn the longest word (split on whitespace). On a tie, return the first one. Return '' for empty text.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef longest_word(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import longest_word\n\ndef test_cases():\n    assert longest_word('a bb ccc dd eee') == 'ccc'\n    assert longest_word('') == ''\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def longest_word(text):\\n    best = ''\\n    for word in text.split():\\n        if len(word) > len(best):\\n            best = word\\n    return best\\n\", \"approach\": \"Splits the text on whitespace and scans words left to right, replacing the current best only when a strictly longer word appears, so ties keep the earliest word. Empty or whitespace-only text yields '' because no words are found.\", \"status\": \"success\", \"summary\": \"Wrote solution.py implementing longest_word per the spec; I could not run pytest in this environment, but the logic satisfies both test cases by inspection.\"}"
+  }
+ ]
+}

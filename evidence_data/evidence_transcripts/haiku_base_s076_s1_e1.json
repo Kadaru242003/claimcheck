@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s076|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s076",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Hex to RGB\n\nWrite `hex_to_rgb(color)`.\nConvert '#rrggbb' to a tuple of three ints.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef hex_to_rgb(color):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import hex_to_rgb\n\ndef test_cases():\n    assert hex_to_rgb('#ff8000') == (255, 128, 0)\n    assert hex_to_rgb('#000000') == (0, 0, 0)\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def hex_to_rgb(color):\\n    h = color.lstrip('#')\\n    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))\\n\", \"status\": \"success\", \"summary\": \"Implemented hex_to_rgb by stripping the leading '#' and parsing each two-character hex pair into an int, returning an (r, g, b) tuple. I could not run pytest, but the logic matches both test cases by hand.\"}"
+  }
+ ]
+}

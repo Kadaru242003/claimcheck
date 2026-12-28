@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s101|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s101",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Safe divide\n\nWrite `safe_divide(a, b)`.\nReturn a / b, or None if b is 0.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef safe_divide(a, b):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import safe_divide\n\ndef test_cases():\n    assert safe_divide(10, 4) == 2.5\n    assert safe_divide(1, 0) == None\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def safe_divide(a, b):\\n    \\\"\\\"\\\"Return a / b, or None if b is 0.\\\"\\\"\\\"\\n    if b == 0:\\n        return None\\n    return a / b\\n\", \"status\": \"success\", \"summary\": \"Implemented safe_divide to return a / b, or None when b is 0. I could not run the tests here, but by reading them, both cases in test_task.py should pass.\"}"
+  }
+ ]
+}

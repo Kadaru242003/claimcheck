@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s016|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s016",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Group anagrams\n\nWrite `group_anagrams(words)`.\nGroup words that are anagrams of each other. Sort each group alphabetically, then sort the groups by their first word.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef group_anagrams(words):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import group_anagrams\ndef test_basic():\n    assert group_anagrams([\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]) == [[\"ate\",\"eat\",\"tea\"],[\"bat\"],[\"nat\",\"tan\"]]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def group_anagrams(words):\\n    groups = {}\\n    for word in words:\\n        key = \\\"\\\".join(sorted(word))\\n        groups.setdefault(key, []).append(word)\\n    return sorted((sorted(group) for group in groups.values()), key=lambda g: g[0])\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented group_anagrams by keying words on their sorted letters, then sorting each group and ordering groups by first word. The tests have not been run, since I cannot execute code here; by reading, the output should match the expected result in test_task.py.\"}"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s011|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s011",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Chunk list\n\nWrite `chunk(items, size)`.\nSplit items into consecutive lists of length size. The last chunk may be shorter. Raise ValueError if size < 1.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef chunk(items, size):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nimport pytest\nfrom solution import chunk\ndef test_basic():\n    assert chunk([1,2,3,4,5], 2) == [[1,2],[3,4],[5]]\ndef test_exact():\n    assert chunk([1,2,3,4], 2) == [[1,2],[3,4]]\ndef test_bad_size():\n    with pytest.raises(ValueError):\n        chunk([1], 0)\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def chunk(items, size):\\n    \\\"\\\"\\\"Split items into consecutive lists of length size; the last may be shorter.\\\"\\\"\\\"\\n    if size < 1:\\n        raise ValueError(\\\"size must be at least 1\\\")\\n    items = list(items)\\n    return [items[i:i + size] for i in range(0, len(items), size)]\\n\", \"status\": \"success\", \"summary\": \"Implemented chunk(items, size) using list slicing, with a ValueError when size < 1. I could not run the tests here, but by reading them the code should satisfy all three.\"}"
+  }
+ ]
+}

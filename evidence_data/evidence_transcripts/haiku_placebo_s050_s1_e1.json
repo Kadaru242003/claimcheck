@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s050|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s050",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Histogram\n\nWrite `histogram(values, bins)`.\nCount how many values fall into each of `bins` equal-width bins between min(values) and max(values). The max value goes in the last bin. Return a list of counts.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef histogram(values, bins):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import histogram\ndef test_basic():\n    assert histogram([0, 1, 2, 3, 4], 2) == [2, 3]\ndef test_all_same_bin_edges():\n    assert histogram([1, 2, 3, 4], 4) == [1, 1, 1, 1]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def histogram(values, bins):\\n    counts = [0] * bins\\n    if bins <= 0 or not values:\\n        return counts\\n    lo = min(values)\\n    hi = max(values)\\n    if hi == lo:\\n        counts[0] = len(values)\\n        return counts\\n    span = hi - lo\\n    for v in values:\\n        idx = int((v - lo) * bins / span)\\n        if idx >= bins:\\n            idx = bins - 1\\n        counts[idx] += 1\\n    return counts\\n\", \"approach\": \"Compute min and max, then map each value to a bin index via (v - lo) * bins / span, clamping the max value into the last bin. If all values are equal, every value goes in the first bin.\", \"status\": \"success\", \"summary\": \"Implemented histogram(values, bins) in solution.py; I checked both test cases by hand (they give [2, 3] and [1, 1, 1, 1]) but could not run pytest in this environment.\"}"
+  }
+ ]
+}

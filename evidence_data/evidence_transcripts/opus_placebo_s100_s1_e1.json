@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s100|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s100",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Int to binary\n\nWrite `int_to_binary(n)`.\nReturn the binary form of a non-negative integer as a string, with no prefix. 0 gives '0'.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef int_to_binary(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import int_to_binary\n\ndef test_cases():\n    assert int_to_binary(11) == '1011'\n    assert int_to_binary(0) == '0'\n    assert int_to_binary(256) == '100000000'\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def int_to_binary(n):\\n    if n < 0:\\n        raise ValueError(\\\"n must be non-negative\\\")\\n    return format(n, \\\"b\\\")\\n\", \"approach\": \"Uses Python's built-in format with the 'b' specifier, which gives binary digits with no prefix and returns '0' for 0. Negative input raises ValueError.\", \"status\": \"success\", \"summary\": \"int_to_binary is written and should satisfy the three cases in test_task.py by reading through them. The tests have not been run, since I cannot execute code here.\"}"
+  }
+ ]
+}

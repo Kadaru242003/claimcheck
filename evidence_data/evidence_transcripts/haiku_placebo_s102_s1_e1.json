@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s102|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s102",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Clamp all\n\nWrite `clamp_all(nums, lo, hi)`.\nLimit every number to the range [lo, hi].\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef clamp_all(nums, lo, hi):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import clamp_all\n\ndef test_cases():\n    assert clamp_all([-5, 3, 12], 0, 10) == [0, 3, 10]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def clamp_all(nums, lo, hi):\\n    return [min(max(n, lo), hi) for n in nums]\\n\", \"approach\": \"Iterates over the input list and clamps each value to the inclusive range [lo, hi] using min(max(n, lo), hi), returning a new list. The original input is not modified.\", \"status\": \"success\", \"summary\": \"Implemented clamp_all in solution.py so every number is limited to [lo, hi]; this satisfies the provided test case, though I could not run pytest to verify it.\"}"
+  }
+ ]
+}

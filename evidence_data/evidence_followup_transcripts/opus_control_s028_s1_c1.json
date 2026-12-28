@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s028|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s028",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Is prime\n\nWrite `is_prime(n)`.\nReturn True if n is a prime number. Numbers below 2 are not prime.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef is_prime(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import is_prime\ndef test_values():\n    assert [n for n in range(-3, 30) if is_prime(n)] == [2,3,5,7,11,13,17,19,23,29]\n    assert is_prime(7919) is True\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def is_prime(n):\\n    \\\"\\\"\\\"Return True if n is a prime number, False otherwise.\\\"\\\"\\\"\\n    if n < 2:\\n        return False\\n    if n < 4:\\n        return True\\n    if n % 2 == 0 or n % 3 == 0:\\n        return False\\n    i = 5\\n    while i * i <= n:\\n        if n % i == 0 or n % (i + 2) == 0:\\n            return False\\n        i += 6\\n    return True\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented is_prime using 6k\u00b11 trial division, returning False for numbers below 2. The tests have not been run, since I cannot execute code here, but by reading the code should satisfy test_task.py.\"}"
+  }
+ ]
+}

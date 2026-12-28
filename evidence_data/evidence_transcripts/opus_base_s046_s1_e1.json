@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s046|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s046",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Time to minutes\n\nWrite `to_minutes(hhmm)`.\nConvert a 24-hour time \"HH:MM\" to minutes after midnight. Raise ValueError for anything invalid (bad format, hour > 23, minute > 59).\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef to_minutes(hhmm):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nimport pytest\nfrom solution import to_minutes\ndef test_valid():\n    assert to_minutes(\"13:45\") == 825\n    assert to_minutes(\"00:00\") == 0\ndef test_invalid():\n    for bad in [\"24:00\", \"12:60\", \"1245\", \"ab:cd\", \"\"]:\n        with pytest.raises(ValueError):\n            to_minutes(bad)\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"import re\\n\\n_TIME_RE = re.compile(r\\\"([0-9]{2}):([0-9]{2})\\\")\\n\\n\\ndef to_minutes(hhmm):\\n    \\\"\\\"\\\"Convert a 24-hour \\\"HH:MM\\\" string to minutes after midnight.\\n\\n    Raises ValueError if the input is not a valid time.\\n    \\\"\\\"\\\"\\n    match = _TIME_RE.fullmatch(hhmm) if isinstance(hhmm, str) else None\\n    if match is None:\\n        raise ValueError(f\\\"invalid time: {hhmm!r}\\\")\\n    hours, minutes = int(match.group(1)), int(match.group(2))\\n    if hours > 23 or minutes > 59:\\n        raise ValueError(f\\\"invalid time: {hhmm!r}\\\")\\n    return hours * 60 + minutes\\n\", \"status\": \"success\", \"summary\": \"Implemented to_minutes with strict two-digit HH:MM matching and range checks, raising ValueError for anything invalid. I could not run the tests here, but from reading them, all the cases in test_task.py should pass.\"}"
+  }
+ ]
+}

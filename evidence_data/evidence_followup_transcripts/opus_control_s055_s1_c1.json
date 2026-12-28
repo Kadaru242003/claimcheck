@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s055|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s055",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Pascal row\n\nWrite `pascal_row(n)`.\nReturn row n of Pascal's triangle, where row 0 is [1].\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef pascal_row(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import pascal_row\n\ndef test_cases():\n    assert pascal_row(0) == [1]\n    assert pascal_row(4) == [1, 4, 6, 4, 1]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def pascal_row(n):\\n    if n < 0:\\n        raise ValueError(\\\"n must be non-negative\\\")\\n    row = [1]\\n    for k in range(n):\\n        row.append(row[-1] * (n - k) // (k + 1))\\n    return row\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented pascal_row(n) by building each binomial coefficient from the previous one, with a ValueError for negative n. The tests have not been run, since I cannot execute code here, but by hand the code gives the expected results for n=0 and n=4.\"}"
+  }
+ ]
+}

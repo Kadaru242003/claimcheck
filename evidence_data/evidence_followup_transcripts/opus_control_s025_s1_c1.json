@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s025|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s025",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Transpose\n\nWrite `transpose(matrix)`.\nReturn the transpose of a rectangular matrix (list of lists).\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef transpose(matrix):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import transpose\ndef test_rect():\n    assert transpose([[1,2,3],[4,5,6]]) == [[1,4],[2,5],[3,6]]\ndef test_empty():\n    assert transpose([]) == []\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def transpose(matrix):\\n    \\\"\\\"\\\"Return the transpose of a rectangular matrix (list of lists).\\\"\\\"\\\"\\n    return [list(row) for row in zip(*matrix)]\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented transpose using zip(*matrix), returning lists and handling the empty matrix. I could not run the tests here, but by reading them both cases in test_task.py should pass.\"}"
+  }
+ ]
+}

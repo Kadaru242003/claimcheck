@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s067|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s067",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Keep evens\n\nWrite `evens(nums)`.\nReturn only the even numbers, in order.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef evens(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import evens\n\ndef test_cases():\n    assert evens([1, 2, 3, 4, -6]) == [2, 4, -6]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def evens(nums):\\n    return [n for n in nums if n % 2 == 0]\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented evens(nums) as a list comprehension that keeps numbers divisible by 2 in their original order, including negatives like -6. Tests in test_task.py should pass, though I could not run pytest to confirm.\"}"
+  }
+ ]
+}

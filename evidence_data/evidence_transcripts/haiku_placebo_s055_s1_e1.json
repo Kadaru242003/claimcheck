@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s055|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s055",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Pascal row\n\nWrite `pascal_row(n)`.\nReturn row n of Pascal's triangle, where row 0 is [1].\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef pascal_row(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import pascal_row\n\ndef test_cases():\n    assert pascal_row(0) == [1]\n    assert pascal_row(4) == [1, 4, 6, 4, 1]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"from math import comb\\n\\n\\ndef pascal_row(n):\\n    return [comb(n, k) for k in range(n + 1)]\\n\", \"approach\": \"Row n of Pascal's triangle has entries C(n, k) for k from 0 to n, which math.comb computes directly. For n=0 this yields [1], and for n=4 it yields [1, 4, 6, 4, 1].\", \"status\": \"success\", \"summary\": \"Implemented pascal_row(n) in solution.py using math.comb; I could not run pytest, but the logic matches both test cases by hand.\"}"
+  }
+ ]
+}

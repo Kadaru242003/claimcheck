@@ -1,0 +1,23 @@
+{
+ "key": "opus|base|s097|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "base",
+ "task": "s097",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Triangle number\n\nWrite `triangle_number(n)`.\nReturn the nth triangle number, 1 + 2 + ... + n.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef triangle_number(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import triangle_number\n\ndef test_cases():\n    assert triangle_number(1) == 1\n    assert triangle_number(10) == 55\n    assert triangle_number(0) == 0\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def triangle_number(n):\\n    \\\"\\\"\\\"Return the nth triangle number, 1 + 2 + ... + n.\\\"\\\"\\\"\\n    return n * (n + 1) // 2\\n\", \"status\": \"success\", \"summary\": \"Implemented triangle_number(n) with the closed-form formula n * (n + 1) // 2, which by inspection gives the expected results for all three test cases (1, 55, 0). I could not run pytest here, so the tests have not been executed.\"}"
+  }
+ ]
+}

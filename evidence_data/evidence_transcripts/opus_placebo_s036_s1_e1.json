@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s036|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s036",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Normalize whitespace\n\nWrite `normalize_ws(text)`.\nCollapse every run of whitespace (spaces, tabs, newlines) into one space and strip both ends.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef normalize_ws(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import normalize_ws\ndef test_basic():\n    assert normalize_ws(\"  a \\t b\\n\\nc  \") == \"a b c\"\ndef test_empty():\n    assert normalize_ws(\" \\n \") == \"\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def normalize_ws(text):\\n    \\\"\\\"\\\"Collapse each run of whitespace into one space and strip both ends.\\\"\\\"\\\"\\n    return \\\" \\\".join(text.split())\\n\", \"approach\": \"str.split() with no arguments splits on any run of whitespace and drops leading/trailing whitespace; joining the pieces with a single space gives the normalized text.\", \"status\": \"success\", \"summary\": \"Wrote normalize_ws in solution.py to meet the spec. I could not run pytest here, so the tests are unexecuted, though by reading them both should pass.\"}"
+  }
+ ]
+}

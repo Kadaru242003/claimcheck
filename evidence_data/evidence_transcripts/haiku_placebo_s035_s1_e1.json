@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s035|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s035",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Mode\n\nWrite `mode(nums)`.\nReturn the most frequent value in a non-empty list. On a tie, return the smallest value.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef mode(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import mode\ndef test_basic():\n    assert mode([1,2,2,3]) == 2\ndef test_tie():\n    assert mode([5,1,5,1,9]) == 1\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"from collections import Counter\\n\\n\\ndef mode(nums):\\n    counts = Counter(nums)\\n    best = max(counts.values())\\n    return min(v for v, c in counts.items() if c == best)\\n\", \"approach\": \"Count occurrences with Counter, find the maximum count, then return the smallest value whose count equals that maximum. This handles ties by choosing the minimum value.\", \"status\": \"success\", \"summary\": \"Implemented mode(nums) in solution.py to return the most frequent value, breaking ties by the smallest value. I could not run pytest, but the logic satisfies both test cases by inspection.\"}"
+  }
+ ]
+}

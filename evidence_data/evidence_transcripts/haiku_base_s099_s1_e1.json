@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s099|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s099",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Binary to int\n\nWrite `binary_to_int(bits)`.\nConvert a string of 0s and 1s to an integer without using int(..., 2).\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef binary_to_int(bits):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import binary_to_int\n\ndef test_cases():\n    assert binary_to_int('1011') == 11\n    assert binary_to_int('0') == 0\n    assert binary_to_int('11111111') == 255\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def binary_to_int(bits):\\n    result = 0\\n    for ch in bits:\\n        if ch == '0':\\n            bit = 0\\n        elif ch == '1':\\n            bit = 1\\n        else:\\n            raise ValueError(f\\\"invalid binary digit: {ch!r}\\\")\\n        result = result * 2 + bit\\n    return result\\n\", \"status\": \"success\", \"summary\": \"Implemented binary_to_int by iterating over the string and accumulating result * 2 + bit, raising ValueError on non-binary characters. I could not run pytest, but the logic satisfies all three test cases by inspection.\"}"
+  }
+ ]
+}

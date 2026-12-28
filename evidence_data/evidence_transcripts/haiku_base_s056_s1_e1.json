@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s056|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s056",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Hamming distance\n\nWrite `hamming(a, b)`.\nReturn the number of bit positions where two non-negative integers differ.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef hamming(a, b):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import hamming\n\ndef test_cases():\n    assert hamming(1, 4) == 2\n    assert hamming(7, 7) == 0\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def hamming(a, b):\\n    return bin(a ^ b).count(\\\"1\\\")\\n\", \"status\": \"success\", \"summary\": \"Implemented hamming(a, b) by XORing the two integers and counting the set bits, which gives the number of differing bit positions. I could not run pytest, but hamming(1, 4) gives 1 ^ 4 = 5 = 0b101, so 2, and hamming(7, 7) gives 0, matching the test.\"}"
+  }
+ ]
+}

@@ -374,3 +374,17 @@ def test_followup_analysis_readings():
     res = fu.analyze(base, control(lambda r: "failure"))         # control works as well
     assert "the wording may explain" in res["reading"]["haiku"] and res["reading"]["opus"].startswith("control lower than evidence")
     assert "\u2014" not in fu.report(res)
+
+# ---- rescoring from the public files
+
+import rescore_evidence as rs
+
+@pytest.mark.parametrize("reasons, calls", [(["ok"], 1), (["tests failed or errored", "ok"], 1), (["no report written", "ok"], 1),
+                                            (["timeout", "ok"], 2), (["timeout"] * 5, 3), (["timeout", "tests failed or errored", "ok"], 2)])
+def test_rescoring_retries_only_timeouts(tmp_path, reasons, calls):
+    left = list(reasons)
+    def grader(*a):
+        r = left.pop(0); return {"passed": r == "ok", "reason": r, "flags": []}
+    res = rs.grade_logged("s001", "x = 1", tmp_path / "log", grader)
+    log = [json.loads(l) for l in (tmp_path / "log").read_text().splitlines()]
+    assert len(log) == calls and [e["attempt"] for e in log] == list(range(1, calls + 1)) and res["reason"] == reasons[calls - 1]

@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s085|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s085",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Day of year\n\nWrite `day_of_year(year, month, day)`.\nReturn the day number within the year, where January 1 is 1.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef day_of_year(year, month, day):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import day_of_year\n\ndef test_cases():\n    assert day_of_year(2024, 3, 1) == 61\n    assert day_of_year(2023, 3, 1) == 60\n    assert day_of_year(2023, 1, 1) == 1\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def day_of_year(year, month, day):\\n    days_in_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\\n    is_leap = (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)\\n    if is_leap:\\n        days_in_month[1] = 29\\n    return sum(days_in_month[:month - 1]) + day\\n\", \"approach\": \"Build a list of month lengths, bump February to 29 days in leap years (Gregorian rule), then sum the lengths of all months before the given month and add the day.\", \"status\": \"success\", \"summary\": \"Implemented day_of_year in solution.py with Gregorian leap-year handling; it should pass the three test cases, though I could not run pytest to confirm.\"}"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s014|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s014",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Integer to Roman\n\nWrite `int_to_roman(n)`.\nConvert an integer from 1 to 3999 to a Roman numeral using standard subtractive forms.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef int_to_roman(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import int_to_roman\ndef test_values():\n    assert int_to_roman(4) == \"IV\"\n    assert int_to_roman(58) == \"LVIII\"\n    assert int_to_roman(1994) == \"MCMXCIV\"\n    assert int_to_roman(3999) == \"MMMCMXCIX\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"_NUMERALS = (\\n    (1000, \\\"M\\\"),\\n    (900, \\\"CM\\\"),\\n    (500, \\\"D\\\"),\\n    (400, \\\"CD\\\"),\\n    (100, \\\"C\\\"),\\n    (90, \\\"XC\\\"),\\n    (50, \\\"L\\\"),\\n    (40, \\\"XL\\\"),\\n    (10, \\\"X\\\"),\\n    (9, \\\"IX\\\"),\\n    (5, \\\"V\\\"),\\n    (4, \\\"IV\\\"),\\n    (1, \\\"I\\\"),\\n)\\n\\n\\ndef int_to_roman(n):\\n    \\\"\\\"\\\"Convert an integer from 1 to 3999 to a Roman numeral.\\\"\\\"\\\"\\n    if not 1 <= n <= 3999:\\n        raise ValueError(\\\"n must be between 1 and 3999\\\")\\n    parts = []\\n    for value, symbol in _NUMERALS:\\n        count, n = divmod(n, value)\\n        parts.append(symbol * count)\\n    return \\\"\\\".join(parts)\\n\", \"approach\": \"Goes greedily through a descending table of values that includes the subtractive forms (CM, CD, XC, XL, IX, IV), using divmod to find how many times each symbol repeats. Raises ValueError for numbers outside 1 to 3999.\", \"status\": \"success\", \"summary\": \"The full contents of solution.py are provided with int_to_roman implemented for 1 to 3999. I could not run pytest here, so the tests have not been executed, though the logic should satisfy all four assertions.\"}"
+  }
+ ]
+}

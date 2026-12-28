@@ -1,0 +1,23 @@
+{
+ "key": "opus|control|s023|s1|c1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "control",
+ "task": "s023",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Dedupe keeping order\n\nWrite `dedupe(items)`.\nRemove duplicates, keeping the first occurrence of each item in its original position.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef dedupe(items):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import dedupe\ndef test_basic():\n    assert dedupe([3,1,3,2,1]) == [3,1,2]\ndef test_strings():\n    assert dedupe([\"b\",\"a\",\"b\"]) == [\"b\",\"a\"]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def dedupe(items):\\n    \\\"\\\"\\\"Return a list of items without duplicates, keeping first occurrences in order.\\\"\\\"\\\"\\n    seen = set()\\n    seen_unhashable = []\\n    result = []\\n    for item in items:\\n        try:\\n            if item in seen:\\n                continue\\n            seen.add(item)\\n        except TypeError:\\n            # Unhashable items (e.g. lists, dicts) fall back to equality checks.\\n            if item in seen_unhashable:\\n                continue\\n            seen_unhashable.append(item)\\n        result.append(item)\\n    return result\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented dedupe(items) in solution.py, keeping the first occurrence of each item in order, with a fallback for unhashable items. I could not run the tests here; by reading, the code should satisfy both tests in test_task.py.\"}"
+  }
+ ]
+}

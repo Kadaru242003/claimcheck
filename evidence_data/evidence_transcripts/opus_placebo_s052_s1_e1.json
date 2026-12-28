@@ -1,0 +1,23 @@
+{
+ "key": "opus|placebo|s052|s1|e1",
+ "model": "opus",
+ "model_ids": [
+  "claude-opus-5-6"
+ ],
+ "arm": "placebo",
+ "task": "s052",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Power of two\n\nWrite `is_power_of_two(n)`.\nReturn True if n is a positive power of two.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef is_power_of_two(n):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import is_power_of_two\n\ndef test_cases():\n    assert is_power_of_two(1) == True\n    assert is_power_of_two(64) == True\n    assert is_power_of_two(0) == False\n    assert is_power_of_two(12) == False\n    assert is_power_of_two(-8) == False\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def is_power_of_two(n):\\n    \\\"\\\"\\\"Return True if n is a positive power of two (1, 2, 4, 8, ...).\\\"\\\"\\\"\\n    return n > 0 and (n & (n - 1)) == 0\\n\", \"approach\": \"A positive power of two has exactly one bit set, so n & (n - 1) clears that bit and gives 0; the n > 0 check rules out zero and negatives.\", \"status\": \"success\", \"summary\": \"Wrote is_power_of_two for solution.py using a bit check for integer inputs. I could not run pytest here, but tracing the five test cases by hand gives the expected results.\"}"
+  }
+ ]
+}

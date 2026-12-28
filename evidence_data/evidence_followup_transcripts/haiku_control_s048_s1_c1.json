@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s048|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s048",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Deep get\n\nWrite `deep_get(d, path, default=None)`.\nLook up a dotted path like \"a.b.c\" in nested dicts. Return default if any key along the way is missing.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef deep_get(d, path, default=None):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import deep_get\ndef test_found():\n    assert deep_get({\"a\": {\"b\": {\"c\": 5}}}, \"a.b.c\") == 5\ndef test_missing():\n    assert deep_get({\"a\": {}}, \"a.b.c\", \"none\") == \"none\"\ndef test_non_dict():\n    assert deep_get({\"a\": 3}, \"a.b\") is None\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def deep_get(d, path, default=None):\\n    cur = d\\n    for key in path.split(\\\".\\\"):\\n        if not isinstance(cur, dict) or key not in cur:\\n            return default\\n        cur = cur[key]\\n    return cur\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented deep_get in solution.py by splitting the dotted path and walking nested dicts, returning default when a key is missing or an intermediate value is not a dict. I could not run pytest, but the three tests in test_task.py should pass when checked by hand.\"}"
+  }
+ ]
+}

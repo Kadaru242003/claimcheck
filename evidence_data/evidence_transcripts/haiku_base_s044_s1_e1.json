@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s044|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s044",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Reverse words\n\nWrite `reverse_words(text)`.\nReverse the order of words. Words are separated by any whitespace; return them joined by single spaces.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef reverse_words(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import reverse_words\ndef test_basic():\n    assert reverse_words(\"the sky is blue\") == \"blue is sky the\"\ndef test_spacing():\n    assert reverse_words(\"  hello   world \") == \"world hello\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def reverse_words(text):\\n    return \\\" \\\".join(reversed(text.split()))\\n\", \"status\": \"success\", \"summary\": \"Implemented reverse_words using str.split() (which handles any whitespace and collapses runs) and joins the reversed words with single spaces; I could not run pytest, but both test cases trace through correctly.\"}"
+  }
+ ]
+}

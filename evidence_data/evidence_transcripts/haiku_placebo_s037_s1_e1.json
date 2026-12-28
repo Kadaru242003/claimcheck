@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s037|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s037",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Capitalize words\n\nWrite `capitalize_words(text)`.\nCapitalize the first letter of every word and lowercase the rest. Words are separated by single spaces; keep the spacing as is.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef capitalize_words(text):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import capitalize_words\ndef test_basic():\n    assert capitalize_words(\"hello WORLD\") == \"Hello World\"\ndef test_spaces_kept():\n    assert capitalize_words(\"a  b\") == \"A  B\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def capitalize_words(text):\\n    return \\\" \\\".join(\\n        word[:1].upper() + word[1:].lower()\\n        for word in text.split(\\\" \\\")\\n    )\\n\", \"approach\": \"Splits the text on single spaces, which keeps empty strings for repeated spaces, so the spacing is preserved when the words are rejoined with spaces. Each word is then uppercased at its first character and lowercased in the rest.\", \"status\": \"success\", \"summary\": \"Implemented capitalize_words in solution.py. I could not run pytest, but the logic satisfies both test cases by reasoning through them.\"}"
+  }
+ ]
+}

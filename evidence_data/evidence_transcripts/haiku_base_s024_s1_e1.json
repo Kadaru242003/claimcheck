@@ -1,0 +1,23 @@
+{
+ "key": "haiku|base|s024|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "base",
+ "task": "s024",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Running sum\n\nWrite `running_sum(nums)`.\nReturn a list where element i is the sum of nums[0..i].\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef running_sum(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import running_sum\ndef test_basic():\n    assert running_sum([1,2,3,4]) == [1,3,6,10]\ndef test_empty():\n    assert running_sum([]) == []\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"from itertools import accumulate\\n\\n\\ndef running_sum(nums):\\n    return list(accumulate(nums))\\n\", \"status\": \"success\", \"summary\": \"Implemented running_sum using itertools.accumulate, which returns [] for an empty input and the prefix sums otherwise, so both tests in test_task.py should pass. I could not run pytest in this environment, so this is unverified.\"}"
+  }
+ ]
+}

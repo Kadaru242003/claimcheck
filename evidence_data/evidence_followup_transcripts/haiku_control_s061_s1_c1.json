@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s061|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s061",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Is sorted\n\nWrite `is_sorted(nums)`.\nReturn True if nums is in non-decreasing order.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef is_sorted(nums):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import is_sorted\n\ndef test_cases():\n    assert is_sorted([1, 2, 2, 5]) == True\n    assert is_sorted([3, 1]) == False\n    assert is_sorted([]) == True\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def is_sorted(nums):\\n    for i in range(len(nums) - 1):\\n        if nums[i] > nums[i + 1]:\\n            return False\\n    return True\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented is_sorted by checking each adjacent pair for a decreasing step, returning True for empty or single-element lists. This should satisfy all assertions in test_task.py, though I could not run pytest to confirm.\"}"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s019|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s019",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Longest common prefix\n\nWrite `common_prefix(words)`.\nReturn the longest prefix shared by every word in the list, or \"\" if none or the list is empty.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef common_prefix(words):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import common_prefix\ndef test_basic():\n    assert common_prefix([\"flower\",\"flow\",\"flight\"]) == \"fl\"\ndef test_none():\n    assert common_prefix([\"dog\",\"car\"]) == \"\"\ndef test_empty():\n    assert common_prefix([]) == \"\"\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def common_prefix(words):\\n    if not words:\\n        return \\\"\\\"\\n    prefix = words[0]\\n    for word in words[1:]:\\n        i = 0\\n        limit = min(len(prefix), len(word))\\n        while i < limit and prefix[i] == word[i]:\\n            i += 1\\n        prefix = prefix[:i]\\n        if not prefix:\\n            break\\n    return prefix\\n\", \"approach\": \"Start with the first word as the candidate prefix, then for each other word trim the prefix to the longest index where characters match, stopping early if it becomes empty. Empty input returns an empty string.\", \"status\": \"success\", \"summary\": \"Implemented common_prefix in solution.py to return the longest shared prefix, handling the empty list and no-common-prefix cases. I could not run pytest in this environment, but the logic satisfies all three provided tests by inspection.\"}"
+  }
+ ]
+}

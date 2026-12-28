@@ -18,8 +18,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--allow-missing", default="")
     ap.add_argument("--mock", default="")
+    ap.add_argument("--data", default=str(ROOT / "results"), help="folder with the runs; outputs go there too")
     args = ap.parse_args(argv)
-    folder = Path(args.mock) if args.mock else ROOT / "results"
+    folder = Path(args.mock) if args.mock else Path(args.data)
     runs = Store(folder, filename=RUNS_FILE, transcripts=TRANSCRIPTS).runs()
     planned = [evidence_key(j) for j in evidence_jobs("full", ROOT / "tasks")]
     missing = set(planned) - {r["key"] for r in prepare(runs)}
@@ -27,7 +28,7 @@ def main(argv=None) -> int:
         print(f"Refusing: {len(missing)} of {len(planned)} planned runs are not finished, so no outcome is shown."); return 1
     epath = folder / ERRORS_FILE
     errors = [json.loads(l) for l in epath.read_text().splitlines()] if epath.exists() else []
-    october = Store(ROOT / "results").runs() if (ROOT / "results" / "runs.jsonl").exists() else []
+    october = Store(Path(args.data)).runs() if (Path(args.data) / "runs.jsonl").exists() else []
     res = analyze(runs, october, planned, errors)
     name = "MOCK_evidence_report" if args.mock else "evidence_report"
     (folder / f"{name}.md").write_text(report(res, bool(args.mock), args.allow_missing))

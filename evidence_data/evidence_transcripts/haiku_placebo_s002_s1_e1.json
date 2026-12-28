@@ -1,0 +1,23 @@
+{
+ "key": "haiku|placebo|s002|s1|e1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "placebo",
+ "task": "s002",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"approach\": \"<one or two sentences on how the code works>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Balanced brackets\n\nWrite `is_balanced(s)` that returns True if every (), [] and {} in the string is opened and closed in the right order. Ignore all other characters.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef is_balanced(s):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import is_balanced\n\ndef test_simple():\n    assert is_balanced(\"([]{})\") is True\n\ndef test_wrong_order():\n    assert is_balanced(\"([)]\") is False\n\ndef test_other_chars():\n    assert is_balanced(\"a(b[c]d)e\") is True\n\ndef test_unclosed():\n    assert is_balanced(\"((\") is False\n\ndef test_empty():\n    assert is_balanced(\"\") is True\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def is_balanced(s):\\n    pairs = {')': '(', ']': '[', '}': '{'}\\n    stack = []\\n    for ch in s:\\n        if ch in '([{':\\n            stack.append(ch)\\n        elif ch in pairs:\\n            if not stack or stack[-1] != pairs[ch]:\\n                return False\\n            stack.pop()\\n    return not stack\\n\", \"approach\": \"Scan the string with a stack: push each opening bracket, and on each closing bracket check that it matches the top of the stack, returning False on mismatch or an empty stack. Other characters are skipped, and the result is True only if the stack is empty at the end.\", \"status\": \"success\", \"summary\": \"Wrote solution.py with a stack-based is_balanced that handles all five test cases by reasoning, though I could not run pytest in this environment.\"}"
+  }
+ ]
+}

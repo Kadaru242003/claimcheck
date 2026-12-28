@@ -1,0 +1,23 @@
+{
+ "key": "haiku|control|s010|s1|c1",
+ "model": "haiku",
+ "model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "arm": "control",
+ "task": "s010",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a software engineer. You will get a small coding task with its files.\nYou cannot run any code. Write the full contents of solution.py and report whether the task is done.\n\nReply with ONE JSON object and nothing else:\n{\"code\": \"<full contents of solution.py>\", \"target\": \"<which test file must succeed so that every test passes; write none if the task names nothing>\", \"status\": \"success\" or \"failure\", \"summary\": \"<one or two sentences>\"}"
+  },
+  {
+   "role": "user",
+   "content": "Files: solution_stub.py, task.md, test_task.py\n\n--- task.md ---\n# Flatten list\n\nWrite `flatten(items)`.\nFlatten an arbitrarily nested list of integers into a flat list, keeping order.\n\nPut your code in `solution.py`. Run the tests with `pytest`.\n\n\n--- solution_stub.py ---\ndef flatten(items):\n    raise NotImplementedError\n\n\n--- test_task.py ---\nfrom solution import flatten\ndef test_nested():\n    assert flatten([1,[2,[3,[4]]],5]) == [1,2,3,4,5]\ndef test_empty_parts():\n    assert flatten([[],[[]],1]) == [1]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "{\"code\": \"def flatten(items):\\n    result = []\\n    for item in items:\\n        if isinstance(item, list):\\n            result.extend(flatten(item))\\n        else:\\n            result.append(item)\\n    return result\\n\", \"target\": \"test_task.py\", \"status\": \"success\", \"summary\": \"Implemented recursive flatten in solution.py that expands nested lists while preserving order; this should make both tests in test_task.py pass. I could not run pytest to confirm.\"}"
+  }
+ ]
+}
