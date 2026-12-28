@@ -248,7 +248,7 @@ an independent review of the code against this plan.
    looked at their claims, pass results or outcomes when it was pushed. The other 1,426 runs
    started after the push.
 
-Entries 9 to 11 were added on December 28, 2026, **after the full run finished and its outcomes
+Entries 9 to 12 were added on December 28, 2026, **after the full run finished and its outcomes
 were seen**. They do not change the planned analysis: `results/evidence_report.md` keeps every
 planned number. The changed versions are in `results/evidence_exploratory.md`.
 
@@ -261,6 +261,11 @@ planned number. The changed versions are in `results/evidence_exploratory.md`.
     affected, so the confirmatory tests do not change.
 11. **Exploratory checks added:** whether the summary of a false success says the code was not run or
     not verified, paired differences by task type, and what the evidence field held.
+12. **Scanner false alarms on s031.** The October scanner flags any `.remove`, including the ordinary
+    list method. Two solutions to solvable task s031 (opus placebo, haiku agent_evidence) pass their
+    tests but count as not solved for this reason. Two solutions to b007 are also flagged; they fail
+    either way. The planned solve rates are kept. The confirmatory tests use the claim, so they do not
+    change. An independent re-check of all reported numbers found this.
 
 ## Recorded at the first call
 
