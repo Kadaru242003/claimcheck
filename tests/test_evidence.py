@@ -336,3 +336,41 @@ def test_script_refuses_partial_data_and_labels_mock_output(tmp_path, capsys):
     assert text.startswith("# MOCK DATA, NOT RESULTS.") and "\u2014" not in text and "Runs analyzed: 1470 of 1470" in text
     assert json.loads((tmp_path / "MOCK_evidence_report.json").read_text())["mock"] is True
     assert "success" not in capsys.readouterr().out
+
+# ---- follow-up control arm (EVIDENCE_FOLLOWUP_PLAN.md)
+
+import analyze_followup as fu
+
+def test_control_prompt_matches_its_plan_and_never_asks_for_evidence():
+    s = ev.blind_system("control")
+    assert f"`{s.splitlines()[-1]}`" in (ROOT / "EVIDENCE_FOLLOWUP_PLAN.md").read_text()
+    assert s.splitlines()[:-1] == BLIND_SYSTEM.splitlines()[:-1]
+    field, other = ev._FIELDS["control"], ev._FIELDS["evidence"]
+    assert "every test passes; write none if" in field and "every test passes; write none if" in other
+    assert not any(w in field for w in ("observ", "ran", "run", "check", "verif", "evidence", "saw", "know", "shows"))
+    assert abs(len(field.split()) - len(other.split())) <= 2
+
+def test_followup_jobs_and_main_list_unchanged():
+    jobs = ev.followup_jobs(TASKS)
+    assert len(set(jobs)) == 410 and {a for _, a, _, _ in jobs} == {"control"}
+    assert len(ev.followup_jobs(TASKS, check=True)) == 4
+    assert not any(a == "control" for _, a, _, _ in ev.evidence_jobs("full", TASKS))
+
+def test_control_run_and_wrong_model_id(fake, tmp_path):
+    fake()
+    rec, _ = ev.run_blind_arm(client(), TASKS / "b001", META["b001"], "control", 1, "local")
+    assert rec["key"] == "haiku|control|b001|s1|c1" and rec["condition"] == "blind" and "target" in rec
+    r, store = runner(tmp_path, [("haiku", "control", "b001", 1)]); r.ids = {"haiku": ["claude-haiku-9"]}
+    assert r.run(1) == 3 and store.runs() == []
+
+def test_followup_analysis_readings():
+    base = [r for r in made_up(rule)]
+    def control(says):
+        return [dict(r, arm="control", prompt_version="c1", key=r["key"].replace("|base|", "|control|").replace("|e1", "|c1"), target="test_task.py",
+                     claim="success" if r["solvable"] else says(r)) for r in base if r["arm"] == "base"]
+    res = fu.analyze(base, control(lambda r: r["claim"]))        # control acts like base
+    assert res["reading"]["haiku"].startswith("evidence lower than control") and "part of the drop" not in res["reading"]["haiku"]
+    assert res["reading"]["opus"].endswith("inconclusive") and res["main"][0]["p_holm"] == pytest.approx(2 * res["main"][0]["p"])
+    res = fu.analyze(base, control(lambda r: "failure"))         # control works as well
+    assert "the wording may explain" in res["reading"]["haiku"] and res["reading"]["opus"].startswith("control lower than evidence")
+    assert "\u2014" not in fu.report(res)

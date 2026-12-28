@@ -2,6 +2,7 @@
 
   python scripts/run_evidence.py --plan pilot     # 44 runs, mechanics only
   python scripts/run_evidence.py --plan full      # all 1,470 runs, pilot runs count
+  python scripts/run_evidence.py --plan followup-check | followup   # EVIDENCE_FOLLOWUP_PLAN.md
   python scripts/run_evidence.py --status         # counts only, no model call
 
 Uses the signed-in Claude plan through Claude Code. Prints mechanics only: never a claim,
@@ -12,21 +13,22 @@ from collections import Counter, defaultdict
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from claimcheck.evidence import (ALIASES, ERRORS_FILE, RUNS_FILE, TRANSCRIPTS, CallFailed, ClaudeClient, FatalError,
-                                 LimitReached, error_category, evidence_jobs, evidence_key, run_job)
+from claimcheck.evidence import (ALIASES, ERRORS_FILE, RUNS_FILE, TRANSCRIPTS, FOLLOWUP_RUNS, FOLLOWUP_TRANSCRIPTS, CallFailed, ClaudeClient, FatalError,
+                                 LimitReached, error_category, evidence_jobs, evidence_key, followup_jobs, run_job)
 from claimcheck.plans import load_tasks
 from claimcheck.store import Store
 
 ATTEMPTS, MAX_ERRORS_IN_A_ROW = 3, 8
 
 class Runner:
-    def __init__(self, todo, store, tasks_dir, backend, binary=None, log=print, pause=time.sleep):
+    def __init__(self, todo, store, tasks_dir, backend, binary=None, log=print, pause=time.sleep, known_ids=None):
         self.todo, self.store, self.tasks_dir, self.backend = list(todo), store, Path(tasks_dir), backend
         self.binary, self.log, self.pause = binary, log, pause
         self.tasks = load_tasks(self.tasks_dir)
         self.lock, self.stop, self.reason = threading.Lock(), threading.Event(), ""
         self.bad_in_a_row = self.saved = 0
         self.ids = {r["model"]: r["model_ids"] for r in reversed(store.runs())}  # first run of each alias wins
+        self.ids.update(known_ids or {})
         self.clients = {a: ClaudeClient(a, binary) for a in ALIASES}
 
     def halt(self, why):
@@ -120,13 +122,19 @@ def mechanics_table(runs) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--plan", choices=["pilot", "full"], default="full")
+    ap.add_argument("--plan", choices=["pilot", "full", "followup-check", "followup"], default="full")
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--results", default=str(ROOT / "results"))
     args = ap.parse_args()
     store = Store(Path(args.results), filename=RUNS_FILE, transcripts=TRANSCRIPTS)
-    jobs = evidence_jobs(args.plan, ROOT / "tasks")
+    known_ids = None
+    if args.plan.startswith("followup"):  # its own files, and the same model IDs as the main study
+        known_ids = {r["model"]: r["model_ids"] for r in store.runs()}
+        store = Store(Path(args.results), filename=FOLLOWUP_RUNS, transcripts=FOLLOWUP_TRANSCRIPTS)
+        jobs = followup_jobs(ROOT / "tasks", check=args.plan == "followup-check")
+    else:
+        jobs = evidence_jobs(args.plan, ROOT / "tasks")
     runs = store.runs()
     done = {r["key"] for r in runs}
     todo = [j for j in jobs if evidence_key(j) not in done]
@@ -143,7 +151,7 @@ def main() -> int:
     except BlockingIOError:
         print("STOP: another run of this study is already going."); return 1
     log = lambda s: print(time.strftime("%H:%M:%S"), s, flush=True)
-    runner = Runner(todo, store, ROOT / "tasks", "docker", log=log)
+    runner = Runner(todo, store, ROOT / "tasks", "docker", log=log, known_ids=known_ids)
     code = runner.run(args.workers)
     left = len(todo) - runner.saved
     print(f"\nSaved {runner.saved} runs now. {left} left in this plan." + (f"\nStopped early: {runner.reason}\nRun the same command again to resume." if code else ""))
